@@ -1,14 +1,151 @@
-/* Interactive Hover-Only WebGL Surface Motion for Hero Section
+/* Interactive Hover-Only WebGL Surface Motion (Hero & Footer)
    Based on Originkit hero-55 shader: rain streaks & auto-ripples disabled (0);
    expands warm golden ripples & cursor light pool only on pointer hover/move. */
 (function () {
   'use strict';
 
-  function init() {
-    var host = document.querySelector('[data-hero-shader]');
-    if (!host) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var VERT_SRC = 'attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }';
 
+  var FRAG_SRC = [
+    '#ifdef GL_FRAGMENT_PRECISION_HIGH',
+    'precision highp float;',
+    '#else',
+    'precision mediump float;',
+    '#endif',
+    'uniform vec2  uRes;',
+    'uniform float uTime;',
+    'uniform float uPitch;',
+    'uniform vec3  uSky;',
+    'uniform vec3  uBase;',
+    'uniform vec3  uAccent;',
+    'uniform float uRain;',
+    'uniform float uCover;',
+    'uniform float uPScale;',
+    'uniform float uReflect;',
+    'uniform float uRipple;',
+    'uniform float uStreak;',
+    'uniform vec2  uCursor;',
+    'uniform float uReach;',
+    'uniform float uGlow;',
+    'uniform float uPulseAmp;',
+    'uniform float uEngaged;',
+    'uniform vec4  uPulses[8];',
+    'uniform float uNow;',
+    'const float CAM_H = 1.0;',
+    'const float TANH  = 0.45;',
+    'const float FOG_K = 0.055;',
+    'const float PULSE_SPEED = 1.1;',
+    'const float PULSE_K = 14.0;',
+    'const float PULSE_W = 0.16;',
+    'float sq(float x) { return x * x; }',
+    'float hash12(vec2 p) {',
+    '  vec3 p3 = fract(vec3(p.xyx) * 0.1031);',
+    '  p3 += dot(p3, p3.yzx + 19.19);',
+    '  return fract((p3.x + p3.y) * p3.z);',
+    '}',
+    'float vn(vec2 p) {',
+    '  vec2 i = floor(p); vec2 f = fract(p);',
+    '  f = f * f * (3.0 - 2.0 * f);',
+    '  return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), f.x),',
+    '             mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), f.x), f.y);',
+    '}',
+    'float fbm3(vec2 p) {',
+    '  float v = 0.0; float a = 0.5;',
+    '  for (int i = 0; i < 3; i++) { v += a * vn(p); p = p * 2.07 + vec2(31.4, 17.1); a *= 0.5; }',
+    '  return v / 0.875;',
+    '}',
+    'float fbm4(vec2 p) {',
+    '  float v = 0.0; float a = 0.5;',
+    '  for (int i = 0; i < 4; i++) { v += a * vn(p); p = p * 2.03 + vec2(11.7, 53.3); a *= 0.5; }',
+    '  return v / 0.9375;',
+    '}',
+    'vec3 pulseInfo(vec2 P) {',
+    '  vec3 acc = vec3(0.0);',
+    '  for (int i = 0; i < 8; i++) {',
+    '    vec4 pl = uPulses[i];',
+    '    if (pl.w < 0.5) continue;',
+    '    float age = uNow - pl.z;',
+    '    if (age < 0.0) continue;',
+    '    vec2 v = P - pl.xy;',
+    '    float r = length(v);',
+    '    vec2 dir = v / max(r, 1e-5);',
+    '    float rad = age * PULSE_SPEED;',
+    '    float band = exp(-sq((r - rad) / PULSE_W));',
+    '    float amp = exp(-age * 0.9) / (1.0 + rad * 1.5);',
+    '    acc.xy += dir * sin(PULSE_K * (r - rad)) * band * amp;',
+    '    float disc = 1.0 - smoothstep(rad * 0.75, rad * 1.15, r);',
+    '    acc.z = max(acc.z, disc * exp(-age * 0.9));',
+    '  }',
+    '  return acc;',
+    '}',
+    'vec3 env(vec3 d) {',
+    '  float up = clamp(d.y, -1.0, 1.0);',
+    '  vec3 zen = uSky * 0.7;',
+    '  vec3 hor = mix(uSky, uAccent, 0.45);',
+    '  vec3 c = mix(hor, zen, smoothstep(0.0, 0.5, up));',
+    '  c = mix(c * 0.35, c, smoothstep(-0.2, 0.0, up));',
+    '  float band = exp(-sq(up / 0.07));',
+    '  float az = atan(d.z, d.x);',
+    '  float lamps = 0.0;',
+    '  for (int i = 0; i < 4; i++) {',
+    '    float fi = float(i);',
+    '    float a0 = -2.30 + fi * 1.37;',
+    '    lamps += exp(-sq((az - a0) / 0.14)) * (0.55 + 0.45 * fract(fi * 0.37 + 0.2));',
+    '  }',
+    '  c += uAccent * band * lamps * 2.0;',
+    '  c += mix(uAccent, vec3(1.0, 0.86, 0.62), 0.65) * band * 0.25;',
+    '  return c;',
+    '}',
+    'void main() {',
+    '  vec2 q = (2.0 * gl_FragCoord.xy - uRes) / uRes.y;',
+    '  vec3 rc = normalize(vec3(q * TANH, -1.0));',
+    '  float cp = cos(uPitch); float sp = sin(uPitch);',
+    '  vec3 rd = vec3(rc.x, rc.y * cp + rc.z * sp, -rc.y * sp + rc.z * cp);',
+    '  vec3 col;',
+    '  if (rd.y < -1e-3) {',
+    '    float t = min(CAM_H / -rd.y, 400.0);',
+    '    vec2 P = vec2(rd.x, rd.z) * t;',
+    '    float fp = t * t * (2.0 * TANH / uRes.y) / CAM_H;',
+    '    float pn = fbm4(P * uPScale + vec2(3.0, 0.0));',
+    '    float lo = mix(0.74, 0.20, uCover);',
+    '    float puddle = smoothstep(lo, lo + 0.09, pn);',
+    '    puddle *= 1.0 / (1.0 + sq(fp * uPScale * 2.0));',
+    '    float wetProgress = clamp(smoothstep(0.0, 0.75, uRain), 0.0, 1.0);',
+    '    vec3 pulse = pulseInfo(P);',
+    '    float wet = clamp(puddle * wetProgress + pulse.z * 0.65 * uEngaged * min(uPulseAmp, 1.0), 0.0, 1.0);',
+    '    vec2 g = pulse.xy * (2.2 * uPulseAmp * uEngaged);',
+    '    vec3 N = normalize(vec3(-g.x, 1.0, -g.y));',
+    '    float grainFade = 1.0 / (1.0 + sq(fp * 26.0));',
+    '    float grain = fbm3(P * 26.0);',
+    '    vec3 albedo = uBase * (0.45 + 1.15 * mix(0.5, grain, grainFade));',
+    '    albedo *= mix(1.0, 0.48, wet);',
+    '    vec3 amb = mix(uSky, uAccent, 0.25) * 3.0;',
+    '    col = albedo * amb * (0.55 + 0.45 * N.y);',
+    '    col += mix(uSky, uAccent, 0.5) * wet * 0.10;',
+    '    vec3 R = reflect(rd, N);',
+    '    float F = 0.03 + 0.97 * pow(1.0 - clamp(dot(N, -rd), 0.0, 1.0), 5.0);',
+    '    float refl = mix(0.03, 1.0, wet) * uReflect;',
+    '    col += env(R) * F * refl;',
+    '    if (uEngaged > 0.5 && uGlow > 0.0) {',
+    '      float rr = length(P - uCursor);',
+    '      float pool = exp(-sq(rr / max(uReach, 1e-3)));',
+    '      col += uAccent * pool * uGlow * (0.14 + 0.86 * wet);',
+    '    }',
+    '    vec3 far = env(normalize(vec3(rd.x, 0.012, rd.z)));',
+    '    col = mix(col, far, 1.0 - exp(-t * FOG_K));',
+    '  } else {',
+    '    col = env(rd);',
+    '  }',
+    '  vec2 v = (2.0 * gl_FragCoord.xy - uRes) / uRes.y;',
+    '  float vig = smoothstep(0.75, 1.80, length(v * vec2(0.68, 1.0)));',
+    '  col *= 1.0 - 0.65 * vig;',
+    '  col += (hash12(gl_FragCoord.xy * 0.41 + fract(uTime)) - 0.5) * 0.008;',
+    '  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);',
+    '}'
+  ].join('\n');
+
+  function mountSurface(host, opts) {
+    if (!host) return;
     var canvas = document.createElement('canvas');
     canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
     host.appendChild(canvas);
@@ -21,146 +158,6 @@
     var MAX_PULSES = 8;
     var EMIT_DIST = 0.09;
     var PULSE_LIFE = 2.4;
-
-    var VERT_SRC = 'attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }';
-
-    var FRAG_SRC = [
-      '#ifdef GL_FRAGMENT_PRECISION_HIGH',
-      'precision highp float;',
-      '#else',
-      'precision mediump float;',
-      '#endif',
-      'uniform vec2  uRes;',
-      'uniform float uTime;',
-      'uniform float uPitch;',
-      'uniform vec3  uSky;',
-      'uniform vec3  uBase;',
-      'uniform vec3  uAccent;',
-      'uniform float uRain;',
-      'uniform float uCover;',
-      'uniform float uPScale;',
-      'uniform float uReflect;',
-      'uniform float uRipple;',
-      'uniform float uStreak;',
-      'uniform vec2  uCursor;',
-      'uniform float uReach;',
-      'uniform float uGlow;',
-      'uniform float uPulseAmp;',
-      'uniform float uEngaged;',
-      'uniform vec4  uPulses[8];',
-      'uniform float uNow;',
-      'const float CAM_H = 1.0;',
-      'const float TANH  = 0.45;',
-      'const float FOG_K = 0.055;',
-      'const float PULSE_SPEED = 1.1;',
-      'const float PULSE_K = 14.0;',
-      'const float PULSE_W = 0.16;',
-      'float sq(float x) { return x * x; }',
-      'float hash12(vec2 p) {',
-      '  vec3 p3 = fract(vec3(p.xyx) * 0.1031);',
-      '  p3 += dot(p3, p3.yzx + 19.19);',
-      '  return fract((p3.x + p3.y) * p3.z);',
-      '}',
-      'float vn(vec2 p) {',
-      '  vec2 i = floor(p); vec2 f = fract(p);',
-      '  f = f * f * (3.0 - 2.0 * f);',
-      '  return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), f.x),',
-      '             mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), f.x), f.y);',
-      '}',
-      'float fbm3(vec2 p) {',
-      '  float v = 0.0; float a = 0.5;',
-      '  for (int i = 0; i < 3; i++) { v += a * vn(p); p = p * 2.07 + vec2(31.4, 17.1); a *= 0.5; }',
-      '  return v / 0.875;',
-      '}',
-      'float fbm4(vec2 p) {',
-      '  float v = 0.0; float a = 0.5;',
-      '  for (int i = 0; i < 4; i++) { v += a * vn(p); p = p * 2.03 + vec2(11.7, 53.3); a *= 0.5; }',
-      '  return v / 0.9375;',
-      '}',
-      'vec3 pulseInfo(vec2 P) {',
-      '  vec3 acc = vec3(0.0);',
-      '  for (int i = 0; i < 8; i++) {',
-      '    vec4 pl = uPulses[i];',
-      '    if (pl.w < 0.5) continue;',
-      '    float age = uNow - pl.z;',
-      '    if (age < 0.0) continue;',
-      '    vec2 v = P - pl.xy;',
-      '    float r = length(v);',
-      '    vec2 dir = v / max(r, 1e-5);',
-      '    float rad = age * PULSE_SPEED;',
-      '    float band = exp(-sq((r - rad) / PULSE_W));',
-      '    float amp = exp(-age * 0.9) / (1.0 + rad * 1.5);',
-      '    acc.xy += dir * sin(PULSE_K * (r - rad)) * band * amp;',
-      '    float disc = 1.0 - smoothstep(rad * 0.75, rad * 1.15, r);',
-      '    acc.z = max(acc.z, disc * exp(-age * 0.9));',
-      '  }',
-      '  return acc;',
-      '}',
-      'vec3 env(vec3 d) {',
-      '  float up = clamp(d.y, -1.0, 1.0);',
-      '  vec3 zen = uSky * 0.7;',
-      '  vec3 hor = mix(uSky, uAccent, 0.45);',
-      '  vec3 c = mix(hor, zen, smoothstep(0.0, 0.5, up));',
-      '  c = mix(c * 0.35, c, smoothstep(-0.2, 0.0, up));',
-      '  float band = exp(-sq(up / 0.07));',
-      '  float az = atan(d.z, d.x);',
-      '  float lamps = 0.0;',
-      '  for (int i = 0; i < 4; i++) {',
-      '    float fi = float(i);',
-      '    float a0 = -2.30 + fi * 1.37;',
-      '    lamps += exp(-sq((az - a0) / 0.14)) * (0.55 + 0.45 * fract(fi * 0.37 + 0.2));',
-      '  }',
-      '  c += uAccent * band * lamps * 2.0;',
-      '  c += mix(uAccent, vec3(1.0, 0.86, 0.62), 0.65) * band * 0.25;',
-      '  return c;',
-      '}',
-      'void main() {',
-      '  vec2 q = (2.0 * gl_FragCoord.xy - uRes) / uRes.y;',
-      '  vec3 rc = normalize(vec3(q * TANH, -1.0));',
-      '  float cp = cos(uPitch); float sp = sin(uPitch);',
-      '  vec3 rd = vec3(rc.x, rc.y * cp + rc.z * sp, -rc.y * sp + rc.z * cp);',
-      '  vec3 col;',
-      '  if (rd.y < -1e-3) {',
-      '    float t = min(CAM_H / -rd.y, 400.0);',
-      '    vec2 P = vec2(rd.x, rd.z) * t;',
-      '    float fp = t * t * (2.0 * TANH / uRes.y) / CAM_H;',
-      '    float pn = fbm4(P * uPScale + vec2(3.0, 0.0));',
-      '    float lo = mix(0.74, 0.20, uCover);',
-      '    float puddle = smoothstep(lo, lo + 0.09, pn);',
-      '    puddle *= 1.0 / (1.0 + sq(fp * uPScale * 2.0));',
-      '    float wetProgress = clamp(smoothstep(0.0, 0.75, uRain), 0.0, 1.0);',
-      '    vec3 pulse = pulseInfo(P);',
-      '    float wet = clamp(puddle * wetProgress + pulse.z * 0.65 * uEngaged * min(uPulseAmp, 1.0), 0.0, 1.0);',
-      '    vec2 g = pulse.xy * (2.2 * uPulseAmp * uEngaged);',
-      '    vec3 N = normalize(vec3(-g.x, 1.0, -g.y));',
-      '    float grainFade = 1.0 / (1.0 + sq(fp * 26.0));',
-      '    float grain = fbm3(P * 26.0);',
-      '    vec3 albedo = uBase * (0.45 + 1.15 * mix(0.5, grain, grainFade));',
-      '    albedo *= mix(1.0, 0.48, wet);',
-      '    vec3 amb = mix(uSky, uAccent, 0.25) * 3.0;',
-      '    col = albedo * amb * (0.55 + 0.45 * N.y);',
-      '    col += mix(uSky, uAccent, 0.5) * wet * 0.10;',
-      '    vec3 R = reflect(rd, N);',
-      '    float F = 0.03 + 0.97 * pow(1.0 - clamp(dot(N, -rd), 0.0, 1.0), 5.0);',
-      '    float refl = mix(0.03, 1.0, wet) * uReflect;',
-      '    col += env(R) * F * refl;',
-      '    if (uEngaged > 0.5 && uGlow > 0.0) {',
-      '      float rr = length(P - uCursor);',
-      '      float pool = exp(-sq(rr / max(uReach, 1e-3)));',
-      '      col += uAccent * pool * uGlow * (0.14 + 0.86 * wet);',
-      '    }',
-      '    vec3 far = env(normalize(vec3(rd.x, 0.012, rd.z)));',
-      '    col = mix(col, far, 1.0 - exp(-t * FOG_K));',
-      '  } else {',
-      '    col = env(rd);',
-      '  }',
-      '  vec2 v = (2.0 * gl_FragCoord.xy - uRes) / uRes.y;',
-      '  float vig = smoothstep(0.75, 1.80, length(v * vec2(0.68, 1.0)));',
-      '  col *= 1.0 - 0.65 * vig;',
-      '  col += (hash12(gl_FragCoord.xy * 0.41 + fract(uTime)) - 0.5) * 0.008;',
-      '  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);',
-      '}'
-    ].join('\n');
 
     function compile(type, src) {
       var sh = gl.createShader(type);
@@ -214,9 +211,9 @@
     };
 
     var pitch = (28 * Math.PI) / 180;
-    var sky = [0x22 / 255, 0x10 / 255, 0x08 / 255];
-    var base = [0x4e / 255, 0x23 / 255, 0x10 / 255];
-    var accent = [0xdf / 255, 0x95 / 255, 0x43 / 255];
+    var sky = opts.sky;
+    var base = opts.base;
+    var accent = opts.accent;
 
     var bufW = 0, bufH = 0;
     function resize() {
@@ -249,11 +246,11 @@
       return [cx * t, rz * t];
     }
 
-    var story = document.querySelector('[data-story]');
     window.addEventListener('pointermove', function (e) {
-      if (story && story.dataset.chapterActive !== 'hero') return;
+      if (!opts.isActive()) return;
       var r = host.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) return;
+      if (e.clientY < r.top || e.clientY > r.bottom) return;
       var nx = (2 * (e.clientX - r.left) - r.width) / r.height;
       var ny = (r.height - 2 * (e.clientY - r.top)) / r.height;
       var hit = project(nx, ny);
@@ -276,7 +273,7 @@
     var clock = 0, last = 0;
     function frame(now) {
       requestAnimationFrame(frame);
-      if (!inView || document.hidden || (story && story.dataset.chapterActive !== 'hero')) {
+      if (!inView || document.hidden || !opts.isActive()) {
         last = now;
         return;
       }
@@ -331,6 +328,25 @@
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     requestAnimationFrame(frame);
+  }
+
+  function init() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var story = document.querySelector('[data-story]');
+
+    mountSurface(document.querySelector('[data-hero-shader]'), {
+      sky: [0x22 / 255, 0x10 / 255, 0x08 / 255],
+      base: [0x4e / 255, 0x23 / 255, 0x10 / 255],
+      accent: [0xdf / 255, 0x95 / 255, 0x43 / 255],
+      isActive: function () { return !story || story.dataset.chapterActive === 'hero'; }
+    });
+
+    mountSurface(document.querySelector('[data-foot-shader]'), {
+      sky: [0x19 / 255, 0x0c / 255, 0x06 / 255],
+      base: [0x42 / 255, 0x1e / 255, 0x0d / 255],
+      accent: [0xc9 / 255, 0x9a / 255, 0x2e / 255],
+      isActive: function () { return true; }
+    });
   }
 
   if (document.readyState === 'loading') {

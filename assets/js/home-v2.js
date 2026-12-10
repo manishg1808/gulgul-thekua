@@ -499,6 +499,32 @@
 	}
 
 	if ( anim ) {
+		// Hero background wordmark: GSAP Typewriter animation (duration: 2s, ease: "none")
+		var bgTypeEl = document.querySelector( '[data-bg-typewriter]' );
+		if ( bgTypeEl && ! bgTypeEl.dataset.twDone ) {
+			bgTypeEl.dataset.twDone = '1';
+			var fullText = bgTypeEl.dataset.bgTypewriter || 'GULGUL THEKUA';
+			var twState = { len: 0 };
+			bgTypeEl.textContent = '';
+			gsap.timeline( { delay: 0.25, repeat: -1, repeatDelay: 2.4 } )
+				.to( twState, {
+					len: fullText.length,
+					duration: 2,
+					ease: 'none',
+					onUpdate: function () {
+						bgTypeEl.textContent = fullText.slice( 0, Math.round( twState.len ) );
+					}
+				} )
+				.to( {}, { duration: 2.2 } )
+				.to( twState, {
+					len: 0,
+					duration: 0.9,
+					ease: 'none',
+					onUpdate: function () {
+						bgTypeEl.textContent = fullText.slice( 0, Math.round( twState.len ) );
+					}
+				} );
+		}
 		// Hero H1: smooth masked word-by-word reveal
 		var heroTitle = document.getElementById( 'ttc-hero-title' );
 		if ( heroTitle && ! heroTitle.dataset.hwDone ) {
@@ -983,27 +1009,12 @@
 
 	} );
 
-	/* The arrival: the page holds its dark ground until the thekua has flown in (hero-scene.js fires ttc:arrive as it
-	   lands), then the header, wordmark and copy appear around it. Static fallback or a slow network lifts it anyway. */
+	/* Lift arrival veil immediately so hero typewriter & animations are visible right away. */
 	var veil = document.querySelector( '[data-veil]' );
-	if ( veil && root.className.indexOf( 'ttc-loading' ) !== -1 ) {
-		var veilDone = false;
-		var lift = function () {
-			if ( veilDone ) { return; }
-			veilDone = true;
-			try { window.sessionStorage.setItem( 'ttcVeil', '1' ); } catch ( e ) {}
-			root.className = root.className.replace( ' ttc-loading', '' ) + ' ttc-loaded';
-			ScrollTrigger.refresh();
-			setTimeout( function () { veil.remove(); root.className = root.className.replace( ' ttc-loaded', '' ); }, 800 );
-		};
-		document.addEventListener( 'ttc:arrive', lift, { once: true } );
-		var veilStart = performance.now(), poll = setInterval( function () {
-			var s = window.ttcHeroStatus, elapsed = performance.now() - veilStart;
-			var fallback = s && s.mode === 'static' && s.reason && s.reason !== 'pending';
-			if ( fallback || elapsed > 6000 ) { clearInterval( poll ); lift(); }
-			if ( veilDone ) { clearInterval( poll ); }
-		}, 100 );
-	} else if ( veil ) { veil.remove(); }
+	if ( veil ) {
+		root.className = root.className.replace( ' ttc-loading', '' );
+		veil.remove();
+	}
 
 	/* ---------- Measurement correctness ---------- */
 
