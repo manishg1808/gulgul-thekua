@@ -51,21 +51,32 @@
     }
 
     function measure() {
+      var mobile = window.innerWidth <= 640;
       var or = heroPin ? rectInPin(originEl, heroPin) : originEl.getBoundingClientRect();
-      var dr = dropPin ? rectInPin(dabbaEl, dropPin) : dabbaEl.getBoundingClientRect();
 
-      m.startW = Math.max(90, or.width || 160);
-      m.startH = Math.max(90, or.height || (m.startW * 675 / 661));
+      m.startW = Math.max(84, or.width || 140);
+      m.startH = Math.max(84, or.height || (m.startW * 675 / 661));
       m.startX = or.left + or.width / 2 - m.startW / 2;
       m.startY = or.top + or.height / 2 - m.startH / 2;
 
-      var dabbaW = dr.width || 300;
-      var dabbaH = dr.height || (dabbaW * 924 / 951);
-      var targetW = dabbaW * 0.62 * 0.82;
-      m.endScale = targetW / m.startW;
-      // Dead-center over the dabba opening (left: 50%, top: 28% just above rim)
-      m.endX = (dr.left + dabbaW * 0.50) - m.startW / 2;
-      m.endY = (dr.top + dabbaH * 0.22) - m.startH / 2;
+      if (mobile) {
+        var dabbaRect = dabbaEl.getBoundingClientRect();
+        var dabbaW = dabbaRect.width || 240;
+        var dabbaH = dabbaRect.height || (dabbaW * 924 / 951);
+        var targetW = dabbaW * 0.62 * 0.82;
+        m.endScale = targetW / m.startW;
+        m.endX = (dabbaRect.left + dabbaW * 0.50) - m.startW / 2;
+        // On unpinned mobile, dabba sits around ~48% of viewport when scrolled to 62% of timeline
+        m.endY = (window.innerHeight * 0.44) - m.startH / 2;
+      } else {
+        var dr = dropPin ? rectInPin(dabbaEl, dropPin) : dabbaEl.getBoundingClientRect();
+        var dabbaW = dr.width || 300;
+        var dabbaH = dr.height || (dabbaW * 924 / 951);
+        var targetW = dabbaW * 0.62 * 0.82;
+        m.endScale = targetW / m.startW;
+        m.endX = (dr.left + dabbaW * 0.50) - m.startW / 2;
+        m.endY = (dr.top + dabbaH * 0.22) - m.startH / 2;
+      }
 
       flyEl.style.width = m.startW + 'px';
       flyEl.style.height = m.startH + 'px';
@@ -97,7 +108,7 @@
         scrollTrigger: {
           trigger: story,
           start: 'top top',
-          end: function () { return '+=' + Math.round(window.innerHeight * 3.35); },
+          end: function () { return '+=' + Math.round(window.innerHeight * (window.innerWidth <= 640 ? 1.45 : 3.35)); },
           scrub: 0.65,
           invalidateOnRefresh: true,
           onRefresh: measure

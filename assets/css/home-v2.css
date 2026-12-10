@@ -663,16 +663,10 @@ html { scroll-behavior: auto !important; }
 /* ---------- Responsive ---------- */
 
 @media (max-width: 640px) {
-  /* Phones and tablets (audit, mobile frame): no 3D and no pinning (hero-3d.js keeps the scene off at this width).
-     The story becomes plain sections: the hero over its static poster, the ingredients as a stacked list under a still of
-     the thekua, how it is made around a still of the sealed jar. */
   .ttc-story { background: none; }
-  /* The hero is at least 840px tall on phones so the wordmark, the thekua and the copy never meet on a short screen; on
-     most phones that is exactly one screen. --k-top is the wordmark's top, --k-f its size, --k-h the thekua's height (it
-     grows with the screen, smaller on short ones). */
-  .ttc-story { --k-top: calc(var(--ttc-bar-h, 0px) + 128px); --k-f: clamp(56px, 22.5vw, 120px); --k-h: clamp(88px, calc(max(840px, 100svh) - 750px), 210px); }
-  .ttc-story__stage { position: absolute; top: 0; left: 0; right: 0; height: max(840px, 100svh); }
-  .ttc-chapter--hero, .ttc-chapter--hero .ttc-chapter__pin { min-height: 840px; }
+  .ttc-story__stage { position: absolute; top: 0; left: 0; right: 0; height: 100%; min-height: 100svh; }
+  .ttc-chapter--hero { height: auto !important; min-height: 100svh; }
+  .ttc-chapter--hero .ttc-chapter__pin { position: relative; height: auto; min-height: 100svh; }
   .ttc-story__canvas, .ttc-story__spot, .ttc-story__aripan, .ttc-story__word { display: none !important; }
   .ttc-story .ttc-story__stills { display: none !important; } /* the hero's thekua is .ttc-hero__thekua here */
   .ttc-story__still:not([data-still="hero"]) { display: none; }
@@ -712,11 +706,14 @@ html { scroll-behavior: auto !important; }
   :is(.wa-float, #chat-widget) { transition: opacity 0.3s ease, visibility 0s linear 0s; }
   html:is(.ttc-floats-off, .ttc-floats-quiet) :is(.wa-float, #chat-widget) { opacity: 0 !important; visibility: hidden; pointer-events: none; transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
 
-  /* S1. Hero: the wordmark over the still thekua, the copy at the foot. */
-  .ttc-chapter--hero .ttc-chapter__pin { grid-template-columns: minmax(0, 1fr); align-items: start; text-align: left; gap: 24px; padding: calc(var(--ttc-bar-h, 0px) + 92px) max(20px, env(safe-area-inset-left)) 40px; } /* header (bar + 60px) and a gap */
-  .ttc-hero__copy { max-width: 520px; margin-inline: 0; }
-  .ttc-hero__right { order: -1; }
-  .ttc-hero__visual { width: min(76vw, 320px); }
+  /* S1. Hero mobile: clean stacked layout with plate on top, left-aligned copy below */
+  .ttc-chapter--hero .ttc-chapter__pin { grid-template-columns: minmax(0, 1fr); align-content: center; align-items: start; text-align: left; gap: 20px; padding: calc(var(--ttc-bar-h, 0px) + 92px) 20px 44px; }
+  .ttc-hero__copy { max-width: 100%; margin-inline: 0; }
+  .ttc-hero__right { order: -1; width: 100%; }
+  .ttc-hero__visual { width: min(76vw, 300px); margin-inline: auto; }
+  .ttc-home .ttc-hero__title { font-size: clamp(1.75rem, 7vw, 2.2rem); margin-inline: 0; }
+  .ttc-home .ttc-hero__lede { margin-inline: 0; font-size: 0.96rem; line-height: 1.65; }
+  .ttc-home .ttc-hero__trust { margin-inline: 0; font-size: 0.72rem; letter-spacing: 0.12em; }
   /* S1. Hero: the wordmark on top, the thekua under it, the copy at the foot. The thekua is the story's child, not the
      stage's, and sits over the chapters: home-v2.js carries it down to the ingredients chapter's thekua as the page scrolls. */
   .ttc-home .ttc-hero__thekua { position: absolute; left: 50%; top: calc(var(--k-top) + var(--k-f) + 6px); z-index: 2; display: block; width: calc(var(--k-h) * 0.795); height: var(--k-h); margin-left: calc(var(--k-h) * -0.3975); filter: drop-shadow(0 18px 22px rgba(var(--ttc-shadow-rgb), 0.55)); pointer-events: none; }
@@ -836,8 +833,9 @@ html { scroll-behavior: auto !important; }
   .ttc-chapter.ttc-chapter--drop .ttc-chapter__pin { display: flex; flex-direction: column; } /* beats the phone rule that blocks every chapter pin */
   .ttc-drop__copy { order: 1; }
   .ttc-drop__facts { order: 2; }
-  .ttc-home .ttc-drop__more { order: 3; align-self: flex-start; }
-  .ttc-drop__jarbox { order: 4; }
+  .ttc-chapter--drop .ttc-drop__jarbox { order: 2; top: 0; width: min(250px, 72vw); margin: 28px auto 12px; }
+  .ttc-drop__facts { order: 3; }
+  .ttc-home .ttc-drop__more { order: 4; align-self: flex-start; }
   /* The four steps as a 2 x 2 of tiles on hairlines: icon, number, title, one line. */
   .ttc-drop__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; margin: 28px 0 0; gap: 0; border-top: 1px solid var(--ttc-line); }
   .ttc-drop__fact { grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: 6px; padding: 18px 14px 20px 0; border-top: 0; border-bottom: 1px solid var(--ttc-line); }
@@ -1101,4 +1099,15 @@ html { scroll-behavior: auto !important; }
 @media (max-width: 640px) {
   .ttc-hero__thekua-badge { width: 34%; top: 2%; left: 33%; }
   .ttc-chapter--drop .ttc-drop__jarbox { top: 0; width: min(260px, 74vw); margin: 36px auto 12px; }
+}
+
+/* Responsive footer grid + mobile horizontal safety */
+html, body { overflow-x: clip; }
+@media (min-width: 901px) {
+  .ttc-foot__grid { grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 0.9fr)) minmax(0, 1.35fr); }
+}
+@media (max-width: 900px) and (min-width: 641px) {
+  .ttc-chapter--hero .ttc-chapter__pin { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 108px; }
+  .ttc-hero__right { order: -1; }
+  .ttc-hero__visual { width: min(62vw, 360px); }
 }
