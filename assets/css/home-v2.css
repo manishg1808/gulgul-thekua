@@ -1278,7 +1278,7 @@ main#main.ttc-home {
   mix-blend-mode: screen;
 }
 .ttc-story[data-chapter-active="hero"] .ttc-hero-shader {
-  opacity: 0.78;
+  opacity: 0.62;
 }
 .ttc-foot-shader {
   position: absolute;
@@ -1286,5 +1286,5 @@ main#main.ttc-home {
   z-index: 1;
   pointer-events: none;
   mix-blend-mode: screen;
-  opacity: 0.72;
+  opacity: 0.55;
 }

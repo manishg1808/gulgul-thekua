@@ -36,7 +36,7 @@
     'const float FOG_K = 0.055;',
     'const float PULSE_SPEED = 1.1;',
     'const float PULSE_K = 14.0;',
-    'const float PULSE_W = 0.16;',
+    'const float PULSE_W = 0.22;',
     'float sq(float x) { return x * x; }',
     'float hash12(vec2 p) {',
     '  vec3 p3 = fract(vec3(p.xyx) * 0.1031);',
@@ -210,7 +210,7 @@
       now: gl.getUniformLocation(prog, 'uNow')
     };
 
-    var pitch = (28 * Math.PI) / 180;
+    var pitch = (42 * Math.PI) / 180;
     var sky = opts.sky;
     var base = opts.base;
     var accent = opts.accent;
@@ -239,9 +239,8 @@
       var inv = 1 / Math.hypot(rcx, rcy, rcz);
       var cx = rcx * inv, cy = rcy * inv, cz = rcz * inv;
       var cp = Math.cos(pitch), sp = Math.sin(pitch);
-      var ry = cy * cp + cz * sp;
+      var ry = Math.min(-0.05, cy * cp + cz * sp);
       var rz = -cy * sp + cz * cp;
-      if (ry >= -1e-3) return null;
       var t = Math.min(CAM_H / -ry, 400);
       return [cx * t, rz * t];
     }
@@ -315,13 +314,13 @@
       gl.uniform1f(u.rain, 0.72);
       gl.uniform1f(u.cover, 0.62);
       gl.uniform1f(u.pScale, 0.17);
-      gl.uniform1f(u.reflect, 1.35);
+      gl.uniform1f(u.reflect, 0.95);
       gl.uniform1f(u.ripple, 0.0); // NO rain ripples
       gl.uniform1f(u.streak, 0.0); // NO falling rain streaks
       gl.uniform2f(u.cursor, curX, curZ);
       gl.uniform1f(u.reach, 0.55);
-      gl.uniform1f(u.glow, 0.72);
-      gl.uniform1f(u.pulseAmp, 1.25);
+      gl.uniform1f(u.glow, 0.42);
+      gl.uniform1f(u.pulseAmp, 1.35);
       gl.uniform1f(u.engaged, engaged ? 1 : 0);
       gl.uniform4fv(u.pulses, pulses);
       gl.uniform1f(u.now, clock);
@@ -337,7 +336,7 @@
     mountSurface(document.querySelector('[data-hero-shader]'), {
       sky: [0x22 / 255, 0x10 / 255, 0x08 / 255],
       base: [0x4e / 255, 0x23 / 255, 0x10 / 255],
-      accent: [0xdf / 255, 0x95 / 255, 0x43 / 255],
+      accent: [0xc9 / 255, 0x8a / 255, 0x3b / 255],
       isActive: function () { return !story || story.dataset.chapterActive === 'hero'; }
     });
 

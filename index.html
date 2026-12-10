@@ -15,16 +15,9 @@
 		(function () {
 			var root = document.documentElement;
 			root.classList.add('ttc-anim');
-			var wide = window.matchMedia('(min-width: 1025px)').matches;
-			var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-			var seen = false;
-			try { seen = window.sessionStorage.getItem('ttcVeil') === '1'; } catch (e) { }
-			if (wide && !reduced && !seen) {
-				root.classList.add('ttc-loading');
-			}
 			setTimeout(function () {
 				if (!root.getAttribute('data-ttc-anim')) {
-					root.classList.remove('ttc-anim', 'ttc-loading');
+					root.classList.remove('ttc-anim');
 				}
 			}, 2500);
 		}());
@@ -45,7 +38,6 @@
 </head>
 
 <body class="bg-[#190c06] text-[#2b1810] antialiased">
-	<div class="ttc-veil" data-veil aria-hidden="true"></div>
 
 	<header class="ttc-home ttc-hdr" data-ttc-header data-hdr>
 		<div class="ttc-hdr__bar">
@@ -58,26 +50,10 @@
 			<nav class="ttc-hdr__nav" aria-label="Primary">
 				<ul class="ttc-hdr__menu">
 					<li class="ttc-hdr__item">
-						<a class="ttc-hdr__link" href="https://thekuacompany.com/shop/">Shop</a>
-					</li>
-					<li class="ttc-hdr__item ttc-hdr__item--sub">
-						<button type="button" class="ttc-hdr__link ttc-hdr__link--btn" aria-expanded="false"
-							aria-controls="ttc-hdr-sub-about" data-hdr-sub>About<svg viewBox="0 0 12 12"
-								aria-hidden="true" focusable="false">
-								<path d="M2.5 4.5 6 8l3.5-3.5" />
-							</svg></button>
-						<div class="ttc-hdr__sub" id="ttc-hdr-sub-about">
-							<a href="https://thekuacompany.com/about/">About Us</a><a
-								href="https://thekuacompany.com/about-the-homemakers/">About The Homemakers</a><a
-								href="https://thekuacompany.com/the-house-of-mithila-the-thekua-company/">The Mithila
-								House</a>
-						</div>
+						<a class="ttc-hdr__link" href="#shop">Shop</a>
 					</li>
 					<li class="ttc-hdr__item">
-						<a class="ttc-hdr__link" href="https://thekuacompany.com/blog/">Journal</a>
-					</li>
-					<li class="ttc-hdr__item">
-						<a class="ttc-hdr__link" href="https://thekuacompany.com/contact/">Contact</a>
+						<a class="ttc-hdr__link" href="#contact">Contact</a>
 					</li>
 				</ul>
 			</nav>
@@ -100,34 +76,13 @@
 			<nav class="ttc-hdr__panel-nav" aria-label="Menu">
 				<ul class="ttc-hdr__list" role="list">
 					<li class="ttc-hdr__in" style="--i:0">
-						<a class="ttc-hdr__row" href="https://thekuacompany.com/shop/"><span>Shop</span><svg
+						<a class="ttc-hdr__row" href="#shop"><span>Shop</span><svg
 								class="ttc-hdr__row-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
 								<path d="M5 12h14M13 6l6 6-6 6" />
 							</svg></a>
 					</li>
 					<li class="ttc-hdr__in" style="--i:1">
-						<details class="ttc-hdr__acc">
-							<summary class="ttc-hdr__row"><span>About</span><svg
-									class="ttc-hdr__row-ic ttc-hdr__row-ic--acc" viewBox="0 0 24 24" aria-hidden="true"
-									focusable="false">
-									<path d="M6 9l6 6 6-6" />
-								</svg></summary>
-							<div class="ttc-hdr__acc-links">
-								<a href="https://thekuacompany.com/about/">About Us</a><a
-									href="https://thekuacompany.com/about-the-homemakers/">About The Homemakers</a><a
-									href="https://thekuacompany.com/the-house-of-mithila-the-thekua-company/">The
-									Mithila House</a>
-							</div>
-						</details>
-					</li>
-					<li class="ttc-hdr__in" style="--i:2">
-						<a class="ttc-hdr__row" href="https://thekuacompany.com/blog/"><span>Journal</span><svg
-								class="ttc-hdr__row-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-								<path d="M5 12h14M13 6l6 6-6 6" />
-							</svg></a>
-					</li>
-					<li class="ttc-hdr__in" style="--i:3">
-						<a class="ttc-hdr__row" href="https://thekuacompany.com/contact/"><span>Contact</span><svg
+						<a class="ttc-hdr__row" href="#contact"><span>Contact</span><svg
 								class="ttc-hdr__row-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
 								<path d="M5 12h14M13 6l6 6-6 6" />
 							</svg></a>
@@ -166,9 +121,9 @@
 			style="--ch-hero:100;--ch-drop:300;--ch-word:180;">
 
 			<div class="ttc-story__stage" data-story-stage>
+				<div class="ttc-hero-shader" data-hero-shader aria-hidden="true"></div>
 				<div class="ttc-hero__bgword" aria-hidden="true">
-					<span class="ttc-hero__bgword-line" data-bg-typewriter="GULGUL THEKUA"></span><span
-						class="ttc-typewriter-cursor">|</span>
+					<span class="ttc-hero__bgword-line" data-bg-typewriter="GULGUL THEKUA"></span>
 				</div>
 				<canvas class="ttc-story__canvas" data-hero-canvas hidden></canvas>
 				<div class="ttc-story__spot" aria-hidden="true">
@@ -2269,10 +2224,11 @@
 		<!-- S5. YOUR TUESDAY MEETHA: three ordinary occasions as tabs; each one links to the jar size that suits it. -->
 	</main>
 
-	<footer class="ttc-home ttc-foot" data-foot>
+	<footer class="ttc-home ttc-foot" id="contact" data-foot>
 		<div class="ttc-foot__bg" aria-hidden="true">
 			<img src="assest/3.webp" alt="" loading="lazy" decoding="async">
 		</div>
+		<div class="ttc-foot-shader" data-foot-shader aria-hidden="true"></div>
 		<div class="ttc-foot__clip" aria-hidden="true">
 			<svg class="ttc-foot__motif" viewBox="0 0 120 120" focusable="false">
 				<g transform="rotate(-22 60 60)">
@@ -2349,6 +2305,7 @@
 	<script src="assets/js/vendor/ScrollTrigger.min.js" defer></script>
 	<script src="assets/js/vendor/lenis.min.js" defer></script>
 	<script src="assets/js/home-v2.js" defer></script>
+	<script src="assets/js/hero-hover-motion.js" defer></script>
 	<script src="assets/js/thekua-scroll.js" defer></script>
 	<script src="assets/js/hero-3d.js" defer></script>
 </body>
