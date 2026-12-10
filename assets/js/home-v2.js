@@ -111,7 +111,7 @@
 			var chips = Array.prototype.slice.call( card.querySelectorAll( '[data-size]' ) );
 			var add = card.querySelector( '[data-pack-add]' ), notify = card.querySelector( '[data-pack-notify]' ), state = card.querySelector( '[data-pack-state]' );
 			var price = card.querySelector( '[data-pack-price]' ), rating = card.querySelector( '[data-pack-rating]' ), label = add.querySelector( '[data-add-state]' );
-			var name = card.querySelector( '.ttc-pack__name a' ).textContent;
+			var name = ( card.querySelector( '.ttc-pack__name a' ) || card.querySelector( '.ttc-pack__name' ) ).textContent.trim();
 			var current = function () { return card.querySelector( '[data-size][aria-checked="true"]' ); };
 			function pick( chip ) {
 				setRadio( chips, chip );

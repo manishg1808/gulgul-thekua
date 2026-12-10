@@ -41,13 +41,7 @@
       if (!window.ScrollTrigger) await script(config.vendor+'ScrollTrigger.min.js');
       if (reason() || token!==generation) return;
       info.mode='3d';
-      if (range && token===generation && !reason()) {
-        // The pack cards' scene mounts once the range section is within two viewports.
-        await new Promise(resolve=>{const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();resolve();}},{rootMargin:'200% 0px'});io.observe(range);});
-        if (token!==generation || reason()) return;
-        try {rangeInfo.tier=info.tier;const {mountRange}=await import(config.rangeModule);rangeDown=await mountRange(range,config,rangeInfo,()=>token===generation && !reason());}
-        catch(error) {rangeInfo.mode='static';rangeInfo.reason=String(error.message || error);}
-      }
+      // Shop 3D jar scene disabled (cards have no jar/dabba).
     } catch(error) {info.mode='static';info.reason=String(error.message || error);}
     finally {loading=false;if(reason()){stop();info.mode='static';info.reason=reason();}}
   }
