@@ -88,7 +88,7 @@ html.ttc-story3d .ttc-story__stills { display: none; }
    3D timeline in hero-scene.js is timed to these fractions of the 800svh total. */
 .ttc-chapter--made { height: calc(var(--ch-made, 150) * 1svh); }
 .ttc-chapter--drop { height: calc(var(--ch-drop, 300) * 1svh); }
-.ttc-chapter--word { height: calc(var(--ch-word, 180) * 1svh); }
+.ttc-chapter--word { display: none; height: 0; }
 .ttc-chapter a, .ttc-chapter button, .ttc-chapter .ttc-range { pointer-events: auto; }
 
 .ttc-chapter__pin {
@@ -325,7 +325,7 @@ html:not(.ttc-anim) .ttc-spec__lines path { stroke-dashoffset: 0; }
 /* 6. The range: a deep section outside the story that rides up over the sticky stage (negative top margin, above it in
    z-order) on a gentle sweep with a gold hairline. Abstract ground (aripan-like rings over warm glows), the standard
    heading, then the four sweetener pack cards. */
-.ttc-range-sec { position: relative; z-index: 4; margin-top: -60svh; background: var(--ttc-deep); color: var(--ttc-cream); padding-block: clamp(80px, 10vw, 140px) clamp(56px, 6vw, 88px); }
+.ttc-range-sec { position: relative; z-index: 4; margin-top: 0; background: var(--ttc-deep); color: var(--ttc-cream); padding-block: clamp(80px, 10vw, 140px) clamp(56px, 6vw, 88px); }
 /* The edge: one gentle sweep across the full width, deep over cream, with a gold hairline riding just above it.
    (SVG data URIs cannot read custom properties: the fill is --ttc-deep and the stroke --ttc-gold, by hand.) */
 .ttc-range-sec::before { content: ""; position: absolute; left: 0; right: 0; top: calc(1px - clamp(36px, 6vw, 84px)); height: clamp(36px, 6vw, 84px); pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath d='M0 80V54C360 12 1080 12 1440 54V80Z' fill='%232e1c14'/%3E%3Cpath d='M0 46C360 4 1080 4 1440 46' fill='none' stroke='%23c99a2e' stroke-width='1.5' vector-effect='non-scaling-stroke' opacity='.85'/%3E%3C/svg%3E") no-repeat center / 100% 100%; }
@@ -1430,50 +1430,97 @@ main#main.ttc-home {
   user-select: none;
   will-change: transform;
 }
+.ttc-cat__head {
+  margin-bottom: clamp(16px, 2.2svh, 24px);
+}
+.ttc-cat__eyebrow {
+  display: block;
+  font: 600 0.72rem/1.2 var(--ttc-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ttc-clay-text);
+  margin-bottom: 4px;
+}
+.ttc-cat__heading {
+  margin: 0;
+  font: 500 clamp(1.35rem, 2.1vw, 1.85rem)/1.18 var(--ttc-display);
+  color: var(--ttc-ink);
+  letter-spacing: -0.02em;
+}
 .ttc-cat__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(20px, 3vw, 40px) clamp(16px, 2.5vw, 36px);
+  gap: clamp(14px, 1.8vw, 22px);
 }
 .ttc-cat__item {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
   text-decoration: none;
   color: var(--ttc-ink);
-  transition: transform 0.3s var(--ttc-ease);
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 8px;
+  border: 1px solid rgba(var(--ttc-rule-rgb), 0.24);
+  box-shadow: 0 10px 24px -16px rgba(var(--ttc-shadow-rgb), 0.16);
+  transition: transform 0.35s var(--ttc-ease), box-shadow 0.35s ease, border-color 0.35s ease;
 }
 .ttc-cat__item:hover {
-  transform: translateY(-4px);
+  transform: translateY(-5px);
+  border-color: rgba(var(--ttc-clay-rgb), 0.45);
+  box-shadow: 0 20px 36px -16px rgba(var(--ttc-shadow-rgb), 0.24);
 }
 .ttc-cat__thumb {
-  width: clamp(84px, 8.5vw, 112px);
-  aspect-ratio: 1;
-  padding: 8px;
-  border-radius: 18px;
-  background: #ffffff;
-  box-shadow: 0 10px 26px -12px rgba(var(--ttc-shadow-rgb), 0.16), 0 0 0 1px rgba(var(--ttc-rule-rgb), 0.22);
-  display: grid;
-  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 11px;
+  background: var(--ttc-alt);
   overflow: hidden;
-  transition: box-shadow 0.3s ease;
-}
-.ttc-cat__item:hover .ttc-cat__thumb {
-  box-shadow: 0 16px 34px -12px rgba(var(--ttc-shadow-rgb), 0.25), 0 0 0 1px rgba(var(--ttc-clay-rgb), 0.4);
 }
 .ttc-cat__thumb img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 12px;
+  transition: transform 0.55s var(--ttc-ease);
+}
+.ttc-cat__item:hover .ttc-cat__thumb img {
+  transform: scale(1.06);
+}
+.ttc-cat__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 6px 4px;
 }
 .ttc-cat__label {
-  margin-top: 12px;
-  font: 600 0.94rem/1.3 var(--ttc-body);
+  display: block;
+  font: 600 0.94rem/1.25 var(--ttc-body);
   color: var(--ttc-ink);
   letter-spacing: -0.01em;
+}
+.ttc-cat__sub {
+  display: block;
+  margin-top: 2px;
+  font: 400 0.76rem/1.2 var(--ttc-body);
+  color: var(--ttc-muted);
+}
+.ttc-cat__arrow {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(var(--ttc-clay-rgb), 0.1);
+  color: var(--ttc-clay-text);
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+  transition: background 0.3s ease, color 0.3s ease, transform 0.3s var(--ttc-ease);
+}
+.ttc-cat__item:hover .ttc-cat__arrow {
+  background: var(--ttc-clay);
+  color: #ffffff;
+  transform: translateX(2px);
 }
 @media (max-width: 900px) {
   .ttc-cat-sec {
@@ -1484,19 +1531,213 @@ main#main.ttc-home {
   }
   .ttc-cat__inner {
     grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
+    gap: 18px;
   }
   .ttc-cat__dabba {
-    width: min(195px, 54vw);
+    width: min(175px, 46vw);
+  }
+  .ttc-cat__head {
+    text-align: center;
+    margin-bottom: 12px;
   }
 }
 @media (max-width: 540px) {
   .ttc-cat__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 12px;
+    gap: 10px;
+  }
+  .ttc-cat__item {
+    padding: 6px;
+    border-radius: 12px;
   }
   .ttc-cat__thumb {
-    width: 72px;
+    aspect-ratio: 16 / 11;
+    border-radius: 8px;
+  }
+  .ttc-cat__meta {
+    padding: 7px 4px 2px;
+  }
+  .ttc-cat__label {
+    font-size: 0.82rem;
+  }
+  .ttc-cat__sub {
+    display: none;
+  }
+  .ttc-cat__arrow {
+    width: 22px;
+    height: 22px;
+    font-size: 0.72rem;
+  }
+}
+
+/* ---------- Trending Categories Grid (below How our thekua is made) ---------- */
+.ttc-trend-sec {
+  position: relative;
+  z-index: 5;
+  margin-top: 0;
+  background: var(--ttc-cream);
+  padding: clamp(56px, 8svh, 92px) var(--ttc-gutter);
+  border-top: 1px solid rgba(var(--ttc-rule-rgb), 0.45);
+}
+.ttc-trend__shell {
+  max-width: var(--ttc-shell);
+  margin: 0 auto;
+}
+.ttc-trend__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: clamp(24px, 3.5svh, 38px);
+}
+.ttc-trend__eyebrow {
+  display: block;
+  font: 600 0.72rem/1.2 var(--ttc-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ttc-clay-text);
+  margin-bottom: 6px;
+}
+.ttc-trend__title {
+  margin: 0;
+  font: 500 clamp(1.6rem, 2.6vw, 2.25rem)/1.15 var(--ttc-display);
+  color: var(--ttc-ink);
+  letter-spacing: -0.02em;
+}
+.ttc-trend__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 0.9rem/1 var(--ttc-body);
+  color: var(--ttc-clay-text);
+  text-decoration: none;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--ttc-clay-rgb), 0.35);
+  background: rgba(var(--ttc-clay-rgb), 0.06);
+  white-space: nowrap;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s var(--ttc-ease);
+}
+.ttc-trend__all:hover {
+  background: var(--ttc-clay);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+.ttc-trend__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+}
+.ttc-trend__card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(18px, 2.2vw, 26px);
+  background: #ffffff;
+  border: 1px solid rgba(var(--ttc-rule-rgb), 0.28);
+  border-radius: 18px;
+  text-decoration: none;
+  color: var(--ttc-ink);
+  box-shadow: 0 12px 28px -18px rgba(var(--ttc-shadow-rgb), 0.16);
+  transition: transform 0.35s var(--ttc-ease), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.ttc-trend__card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(var(--ttc-clay-rgb), 0.48);
+  box-shadow: 0 22px 40px -18px rgba(var(--ttc-shadow-rgb), 0.24);
+}
+.ttc-trend__info {
+  min-width: 0;
+  flex: 1;
+}
+.ttc-trend__name {
+  margin: 0 0 8px;
+  font: 600 1.08rem/1.25 var(--ttc-body);
+  color: var(--ttc-ink);
+  letter-spacing: -0.015em;
+}
+.ttc-trend__desc {
+  margin: 0 0 12px;
+  font: 400 0.84rem/1.45 var(--ttc-body);
+  color: var(--ttc-muted);
+}
+.ttc-trend__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 600 0.8rem/1 var(--ttc-body);
+  color: var(--ttc-clay-text);
+  transition: gap 0.25s var(--ttc-ease);
+}
+.ttc-trend__card:hover .ttc-trend__cta {
+  gap: 9px;
+}
+.ttc-trend__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ttc-trend__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 0.83rem/1.3 var(--ttc-body);
+  color: var(--ttc-muted);
+}
+.ttc-trend__list b {
+  font: 600 0.72rem/1 var(--ttc-body);
+  color: var(--ttc-clay-text);
+  background: rgba(var(--ttc-clay-rgb), 0.12);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.ttc-trend__media {
+  width: clamp(92px, 8.5vw, 118px);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  padding: 5px;
+  background: var(--ttc-alt);
+  border: 2px solid rgba(var(--ttc-clay-rgb), 0.35);
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: border-color 0.3s ease, transform 0.45s var(--ttc-ease);
+}
+.ttc-trend__card:hover .ttc-trend__media {
+  border-color: var(--ttc-clay);
+  transform: scale(1.04);
+}
+.ttc-trend__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 999px;
+}
+@media (max-width: 1024px) {
+  .ttc-trend__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .ttc-trend-sec {
+    margin-top: 0;
+  }
+}
+@media (max-width: 640px) {
+  .ttc-trend__head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .ttc-trend__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ttc-trend__media {
+    width: 88px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
