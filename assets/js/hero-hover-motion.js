@@ -1,6 +1,6 @@
-/* Interactive Hover-Only WebGL Surface Motion (Hero & Footer)
-   Based on Originkit hero-55 shader: rain streaks & auto-ripples disabled (0);
-   expands warm golden ripples & cursor light pool only on pointer hover/move. */
+/* Procedural 3D Wet-Puddle & Hover-Ripple Shader (Hero & Footer)
+   3D perspective ground plane with textured matte islands, mirror-reflective puddles,
+   and 3D foreshortened concentric water ripples on pointer hover (no falling rain). */
 (function () {
   'use strict';
 
@@ -18,25 +18,22 @@
     'uniform vec3  uSky;',
     'uniform vec3  uBase;',
     'uniform vec3  uAccent;',
-    'uniform float uRain;',
     'uniform float uCover;',
     'uniform float uPScale;',
     'uniform float uReflect;',
-    'uniform float uRipple;',
-    'uniform float uStreak;',
     'uniform vec2  uCursor;',
     'uniform float uReach;',
     'uniform float uGlow;',
     'uniform float uPulseAmp;',
     'uniform float uEngaged;',
-    'uniform vec4  uPulses[8];',
+    'uniform vec4  uPulses[16];',
     'uniform float uNow;',
     'const float CAM_H = 1.0;',
     'const float TANH  = 0.45;',
-    'const float FOG_K = 0.055;',
-    'const float PULSE_SPEED = 1.1;',
-    'const float PULSE_K = 14.0;',
-    'const float PULSE_W = 0.22;',
+    'const float FOG_K = 0.048;',
+    'const float PULSE_SPEED = 1.35;',
+    'const float PULSE_K = 16.0;',
+    'const float PULSE_W = 0.20;',
     'float sq(float x) { return x * x; }',
     'float hash12(vec2 p) {',
     '  vec3 p3 = fract(vec3(p.xyx) * 0.1031);',
@@ -59,41 +56,62 @@
     '  for (int i = 0; i < 4; i++) { v += a * vn(p); p = p * 2.03 + vec2(11.7, 53.3); a *= 0.5; }',
     '  return v / 0.9375;',
     '}',
+    'vec2 ambientRipples(vec2 P, float t) {',
+    '  vec2 g = vec2(0.0);',
+    '  vec2 cell = floor(P * 1.15);',
+    '  vec2 local = fract(P * 1.15) - 0.5;',
+    '  for (int j = -1; j <= 1; j++) {',
+    '    for (int i = -1; i <= 1; i++) {',
+    '      vec2 nb = cell + vec2(float(i), float(j));',
+    '      float h1 = hash12(nb * 13.7);',
+    '      float h2 = hash12(nb * 47.3 + 9.1);',
+    '      float phase = fract(t * 0.38 + h1);',
+    '      vec2 center = vec2(h1 - 0.5, h2 - 0.5) * 0.65;',
+    '      vec2 d = (local - vec2(float(i), float(j))) - center;',
+    '      float r = length(d);',
+    '      float rad = phase * 0.55;',
+    '      float env = exp(-sq((r - rad) / 0.055)) * (1.0 - phase) * smoothstep(0.0, 0.12, phase);',
+    '      vec2 dir = d / max(r, 1e-4);',
+    '      g += dir * cos(28.0 * (r - rad)) * env;',
+    '    }',
+    '  }',
+    '  return g;',
+    '}',
     'vec3 pulseInfo(vec2 P) {',
     '  vec3 acc = vec3(0.0);',
-    '  for (int i = 0; i < 8; i++) {',
+    '  for (int i = 0; i < 16; i++) {',
     '    vec4 pl = uPulses[i];',
     '    if (pl.w < 0.5) continue;',
     '    float age = uNow - pl.z;',
-    '    if (age < 0.0) continue;',
+    '    if (age < 0.0 || age > 2.8) continue;',
     '    vec2 v = P - pl.xy;',
     '    float r = length(v);',
     '    vec2 dir = v / max(r, 1e-5);',
     '    float rad = age * PULSE_SPEED;',
     '    float band = exp(-sq((r - rad) / PULSE_W));',
-    '    float amp = exp(-age * 0.9) / (1.0 + rad * 1.5);',
+    '    float amp = exp(-age * 0.95) / (1.0 + rad * 1.15);',
     '    acc.xy += dir * sin(PULSE_K * (r - rad)) * band * amp;',
-    '    float disc = 1.0 - smoothstep(rad * 0.75, rad * 1.15, r);',
+    '    float disc = 1.0 - smoothstep(rad * 0.72, rad * 1.15, r);',
     '    acc.z = max(acc.z, disc * exp(-age * 0.9));',
     '  }',
     '  return acc;',
     '}',
     'vec3 env(vec3 d) {',
     '  float up = clamp(d.y, -1.0, 1.0);',
-    '  vec3 zen = uSky * 0.7;',
-    '  vec3 hor = mix(uSky, uAccent, 0.45);',
-    '  vec3 c = mix(hor, zen, smoothstep(0.0, 0.5, up));',
+    '  vec3 zen = uSky * 0.62;',
+    '  vec3 hor = mix(uSky, uAccent, 0.42);',
+    '  vec3 c = mix(hor, zen, smoothstep(0.0, 0.48, up));',
     '  c = mix(c * 0.35, c, smoothstep(-0.2, 0.0, up));',
-    '  float band = exp(-sq(up / 0.07));',
-    '  float az = atan(d.z, d.x);',
+    '  float band = exp(-sq(up / 0.09));',
+    '  float az = atan(d.z, d.x + 1e-5);',
     '  float lamps = 0.0;',
     '  for (int i = 0; i < 4; i++) {',
     '    float fi = float(i);',
     '    float a0 = -2.30 + fi * 1.37;',
-    '    lamps += exp(-sq((az - a0) / 0.14)) * (0.55 + 0.45 * fract(fi * 0.37 + 0.2));',
+    '    lamps += exp(-sq((az - a0) / 0.18)) * (0.55 + 0.45 * fract(fi * 0.37 + 0.2));',
     '  }',
-    '  c += uAccent * band * lamps * 2.0;',
-    '  c += mix(uAccent, vec3(1.0, 0.86, 0.62), 0.65) * band * 0.25;',
+    '  c += uAccent * band * lamps * 1.65;',
+    '  c += mix(uAccent, vec3(1.0, 0.90, 0.68), 0.60) * band * 0.35;',
     '  return c;',
     '}',
     'void main() {',
@@ -106,39 +124,42 @@
     '    float t = min(CAM_H / -rd.y, 400.0);',
     '    vec2 P = vec2(rd.x, rd.z) * t;',
     '    float fp = t * t * (2.0 * TANH / uRes.y) / CAM_H;',
-    '    float pn = fbm4(P * uPScale + vec2(3.0, 0.0));',
-    '    float lo = mix(0.74, 0.20, uCover);',
-    '    float puddle = smoothstep(lo, lo + 0.09, pn);',
-    '    puddle *= 1.0 / (1.0 + sq(fp * uPScale * 2.0));',
-    '    float wetProgress = clamp(smoothstep(0.0, 0.75, uRain), 0.0, 1.0);',
+    '    float pn = fbm4(P * uPScale + vec2(3.0 + uTime * 0.025, uTime * 0.012));',
+    '    float lo = mix(0.72, 0.28, uCover + 0.04 * sin(uTime * 0.35));',
+    '    float puddle = smoothstep(lo, lo + 0.075, pn);',
+    '    puddle *= 1.0 / (1.0 + sq(fp * uPScale * 1.6));',
     '    vec3 pulse = pulseInfo(P);',
-    '    float wet = clamp(puddle * wetProgress + pulse.z * 0.65 * uEngaged * min(uPulseAmp, 1.0), 0.0, 1.0);',
-    '    vec2 g = pulse.xy * (2.2 * uPulseAmp * uEngaged);',
+    '    float wet = clamp(puddle + pulse.z * 0.32 * uEngaged, 0.0, 1.0);',
+    '    vec2 ambRip = ambientRipples(P, uTime) * puddle * 0.95;',
+    '    vec2 g = ambRip + pulse.xy * (3.2 * uPulseAmp * uEngaged);',
     '    vec3 N = normalize(vec3(-g.x, 1.0, -g.y));',
-    '    float grainFade = 1.0 / (1.0 + sq(fp * 26.0));',
-    '    float grain = fbm3(P * 26.0);',
-    '    vec3 albedo = uBase * (0.45 + 1.15 * mix(0.5, grain, grainFade));',
-    '    albedo *= mix(1.0, 0.48, wet);',
-    '    vec3 amb = mix(uSky, uAccent, 0.25) * 3.0;',
+    '    float grainFade = 1.0 / (1.0 + sq(fp * 24.0));',
+    '    float grain = fbm3(P * 24.0);',
+    '    vec3 albedo = uBase * (0.42 + 1.15 * mix(0.5, grain, grainFade));',
+    '    albedo *= mix(1.0, 0.40, wet);',
+    '    vec3 amb = mix(uSky, uAccent, 0.25) * 1.45;',
     '    col = albedo * amb * (0.55 + 0.45 * N.y);',
-    '    col += mix(uSky, uAccent, 0.5) * wet * 0.10;',
+    '    col += mix(uSky, uAccent, 0.45) * wet * 0.14;',
     '    vec3 R = reflect(rd, N);',
-    '    float F = 0.03 + 0.97 * pow(1.0 - clamp(dot(N, -rd), 0.0, 1.0), 5.0);',
-    '    float refl = mix(0.03, 1.0, wet) * uReflect;',
+    '    float F = 0.16 + 0.84 * pow(max(1.0 - clamp(dot(N, -rd), 0.0, 1.0), 1e-4), 3.0);',
+    '    float refl = mix(0.04, 1.0, wet) * uReflect;',
     '    col += env(R) * F * refl;',
+    '    // Specular highlight along ripple slopes',
+    '    float slope = length(g);',
+    '    col += mix(uAccent, vec3(1.0, 0.92, 0.72), 0.5) * smoothstep(0.08, 0.65, slope) * (0.35 + 0.65 * wet) * 0.55;',
     '    if (uEngaged > 0.5 && uGlow > 0.0) {',
     '      float rr = length(P - uCursor);',
     '      float pool = exp(-sq(rr / max(uReach, 1e-3)));',
-    '      col += uAccent * pool * uGlow * (0.14 + 0.86 * wet);',
+    '      col += uAccent * pool * uGlow * (0.16 + 0.84 * wet);',
     '    }',
-    '    vec3 far = env(normalize(vec3(rd.x, 0.012, rd.z)));',
+    '    vec3 far = env(normalize(vec3(rd.x, 0.014, rd.z)));',
     '    col = mix(col, far, 1.0 - exp(-t * FOG_K));',
     '  } else {',
     '    col = env(rd);',
     '  }',
     '  vec2 v = (2.0 * gl_FragCoord.xy - uRes) / uRes.y;',
-    '  float vig = smoothstep(0.75, 1.80, length(v * vec2(0.68, 1.0)));',
-    '  col *= 1.0 - 0.65 * vig;',
+    '  float vig = smoothstep(0.75, 1.85, length(v * vec2(0.68, 1.0)));',
+    '  col *= 1.0 - 0.58 * vig;',
     '  col += (hash12(gl_FragCoord.xy * 0.41 + fract(uTime)) - 0.5) * 0.008;',
     '  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);',
     '}'
@@ -150,14 +171,14 @@
     canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
     host.appendChild(canvas);
 
-    var gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+    var gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' }) || canvas.getContext('experimental-webgl');
     if (!gl) return;
 
     var MAX_DPR = 2;
     var CHASE = 14;
-    var MAX_PULSES = 8;
-    var EMIT_DIST = 0.09;
-    var PULSE_LIFE = 2.4;
+    var MAX_PULSES = 16;
+    var EMIT_DIST = 0.14;
+    var PULSE_LIFE = 2.8;
 
     function compile(type, src) {
       var sh = gl.createShader(type);
@@ -195,12 +216,9 @@
       sky: gl.getUniformLocation(prog, 'uSky'),
       base: gl.getUniformLocation(prog, 'uBase'),
       accent: gl.getUniformLocation(prog, 'uAccent'),
-      rain: gl.getUniformLocation(prog, 'uRain'),
       cover: gl.getUniformLocation(prog, 'uCover'),
       pScale: gl.getUniformLocation(prog, 'uPScale'),
       reflect: gl.getUniformLocation(prog, 'uReflect'),
-      ripple: gl.getUniformLocation(prog, 'uRipple'),
-      streak: gl.getUniformLocation(prog, 'uStreak'),
       cursor: gl.getUniformLocation(prog, 'uCursor'),
       reach: gl.getUniformLocation(prog, 'uReach'),
       glow: gl.getUniformLocation(prog, 'uGlow'),
@@ -210,11 +228,7 @@
       now: gl.getUniformLocation(prog, 'uNow')
     };
 
-    var pitch = (42 * Math.PI) / 180;
-    var sky = opts.sky;
-    var base = opts.base;
-    var accent = opts.accent;
-
+    var pitch = (21 * Math.PI) / 180;
     var bufW = 0, bufH = 0;
     function resize() {
       var dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
@@ -233,16 +247,28 @@
     var aimX = 0, aimZ = 0, curX = 0, curZ = 0, engaged = false;
     var pulses = new Float32Array(MAX_PULSES * 4);
     var pulseHead = 0, lastEmitX = 0, lastEmitZ = 0, hasEmitted = false;
+    var clock = 0, last = 0;
 
     function project(nx, ny) {
       var rcx = nx * TANH, rcy = ny * TANH, rcz = -1;
       var inv = 1 / Math.hypot(rcx, rcy, rcz);
       var cx = rcx * inv, cy = rcy * inv, cz = rcz * inv;
       var cp = Math.cos(pitch), sp = Math.sin(pitch);
-      var ry = Math.min(-0.05, cy * cp + cz * sp);
+      var ry = Math.min(-0.06, cy * cp + cz * sp);
       var rz = -cy * sp + cz * cp;
       var t = Math.min(CAM_H / -ry, 400);
       return [cx * t, rz * t];
+    }
+
+    function emitPulse(x, z) {
+      var o = pulseHead * 4;
+      pulses[o] = x;
+      pulses[o + 1] = z;
+      pulses[o + 2] = clock;
+      pulses[o + 3] = 1;
+      pulseHead = (pulseHead + 1) % MAX_PULSES;
+      lastEmitX = x; lastEmitZ = z;
+      hasEmitted = true;
     }
 
     window.addEventListener('pointermove', function (e) {
@@ -253,12 +279,10 @@
       var nx = (2 * (e.clientX - r.left) - r.width) / r.height;
       var ny = (r.height - 2 * (e.clientY - r.top)) / r.height;
       var hit = project(nx, ny);
-      if (!hit) return;
       aimX = hit[0]; aimZ = hit[1];
       if (!engaged) {
         curX = aimX; curZ = aimZ;
-        lastEmitX = aimX; lastEmitZ = aimZ;
-        hasEmitted = false;
+        emitPulse(curX, curZ);
       }
       engaged = true;
     }, { passive: true });
@@ -269,7 +293,6 @@
     }, { threshold: 0.02 });
     io.observe(host);
 
-    var clock = 0, last = 0;
     function frame(now) {
       requestAnimationFrame(frame);
       if (!inView || document.hidden || !opts.isActive()) {
@@ -278,23 +301,16 @@
       }
       var dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
-      clock += dt * 1.3;
+      clock += dt * 1.2;
 
       var k = 1 - Math.exp(-CHASE * dt);
       curX += (aimX - curX) * k;
       curZ += (aimZ - curZ) * k;
 
       if (engaged) {
-        var dx = curX - lastEmitX, dz = curZ - lastEmitZ;
+        var dx = curX - lastEmitX, dz = curZ - lastEmitY_or_Z(lastEmitZ);
         if (!hasEmitted || dx * dx + dz * dz > EMIT_DIST * EMIT_DIST) {
-          var o = pulseHead * 4;
-          pulses[o] = curX;
-          pulses[o + 1] = curZ;
-          pulses[o + 2] = clock;
-          pulses[o + 3] = 1;
-          pulseHead = (pulseHead + 1) % MAX_PULSES;
-          lastEmitX = curX; lastEmitZ = curZ;
-          hasEmitted = true;
+          emitPulse(curX, curZ);
         }
       }
 
@@ -308,41 +324,38 @@
       gl.uniform2f(u.res, bufW, bufH);
       gl.uniform1f(u.time, clock);
       gl.uniform1f(u.pitch, pitch);
-      gl.uniform3fv(u.sky, sky);
-      gl.uniform3fv(u.base, base);
-      gl.uniform3fv(u.accent, accent);
-      gl.uniform1f(u.rain, 0.72);
-      gl.uniform1f(u.cover, 0.62);
-      gl.uniform1f(u.pScale, 0.17);
-      gl.uniform1f(u.reflect, 0.95);
-      gl.uniform1f(u.ripple, 0.0); // NO rain ripples
-      gl.uniform1f(u.streak, 0.0); // NO falling rain streaks
+      gl.uniform3fv(u.sky, opts.sky);
+      gl.uniform3fv(u.base, opts.base);
+      gl.uniform3fv(u.accent, opts.accent);
+      gl.uniform1f(u.cover, 0.56);
+      gl.uniform1f(u.pScale, 0.24);
+      gl.uniform1f(u.reflect, 1.25);
       gl.uniform2f(u.cursor, curX, curZ);
-      gl.uniform1f(u.reach, 0.55);
-      gl.uniform1f(u.glow, 0.42);
-      gl.uniform1f(u.pulseAmp, 1.35);
+      gl.uniform1f(u.reach, 0.65);
+      gl.uniform1f(u.glow, 0.28);
+      gl.uniform1f(u.pulseAmp, 1.45);
       gl.uniform1f(u.engaged, engaged ? 1 : 0);
       gl.uniform4fv(u.pulses, pulses);
       gl.uniform1f(u.now, clock);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
+    function lastEmitY_or_Z(z) { return z; }
     requestAnimationFrame(frame);
   }
 
   function init() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var story = document.querySelector('[data-story]');
 
     mountSurface(document.querySelector('[data-hero-shader]'), {
-      sky: [0x22 / 255, 0x10 / 255, 0x08 / 255],
-      base: [0x4e / 255, 0x23 / 255, 0x10 / 255],
-      accent: [0xc9 / 255, 0x8a / 255, 0x3b / 255],
-      isActive: function () { return !story || story.dataset.chapterActive === 'hero'; }
+      sky: [0.34, 0.19, 0.08],
+      base: [0.18, 0.075, 0.03],
+      accent: [0.92, 0.64, 0.26],
+      isActive: function () { return !story || !story.dataset.chapterActive || story.dataset.chapterActive === 'hero'; }
     });
 
     mountSurface(document.querySelector('[data-foot-shader]'), {
-      sky: [0x19 / 255, 0x0c / 255, 0x06 / 255],
-      base: [0x42 / 255, 0x1e / 255, 0x0d / 255],
+      sky: [0.28, 0.14, 0.06],
+      base: [0.18, 0.07, 0.025],
       accent: [0xc9 / 255, 0x9a / 255, 0x2e / 255],
       isActive: function () { return true; }
     });

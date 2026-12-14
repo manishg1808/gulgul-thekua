@@ -34,7 +34,7 @@
 	</script>
 	<link rel="stylesheet" href="assets/css/site-chrome.css">
 	<link rel="stylesheet" href="assets/css/buttons.css">
-	<link rel="stylesheet" href="assets/css/home-v2.css">
+	<link rel="stylesheet" href="assets/css/home-v2.css?v=20261215r">
 </head>
 
 <body class="bg-[#190c06] text-[#2b1810] antialiased">
@@ -50,7 +50,7 @@
 			<nav class="ttc-hdr__nav" aria-label="Primary">
 				<ul class="ttc-hdr__menu">
 					<li class="ttc-hdr__item">
-						<a class="ttc-hdr__link" href="#shop">Shop</a>
+						<a class="ttc-hdr__link" href="shop.html">Shop</a>
 					</li>
 					<li class="ttc-hdr__item">
 						<a class="ttc-hdr__link" href="#contact">Contact</a>
@@ -58,11 +58,15 @@
 				</ul>
 			</nav>
 			<div class="ttc-hdr__tools">
-				<a class="ttc-hdr__icon" href="#profile" aria-label="Account"><svg
+				<a class="ttc-hdr__icon" href="account.html" aria-label="Account"><svg
 						viewBox="0 0 24 24" aria-hidden="true" focusable="false">
 						<circle cx="12" cy="8" r="4" />
 						<path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
 					</svg></a>
+				<button type="button" class="ttc-hdr__icon" data-wish-trigger aria-label="My Wishlist"><svg
+						viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+						<path d="M12 20.4l-1.3-1.2C5.4 14.4 2.5 11.7 2.5 8.4 2.5 5.8 4.5 3.8 7.1 3.8c1.5 0 3 .7 3.9 1.9.9-1.2 2.4-1.9 3.9-1.9 2.6 0 4.6 2 4.6 4.6 0 3.3-2.9 6-8.2 10.8L12 20.4z" />
+					</svg><span class="ttc-hdr__count" data-wish-count data-zero="true">0</span></button>
 				<button type="button" class="ttc-hdr__icon custom-cart-trigger" aria-label="Open cart"><svg
 						viewBox="0 0 24 24" aria-hidden="true" focusable="false">
 						<path d="M5 8h14l-1 12H6L5 8z" />
@@ -72,16 +76,49 @@
 					aria-controls="ttc-hdr-panel" data-hdr-burger><span></span><span></span></button>
 			</div>
 		</div>
+		<div class="ttc-subnav" data-shop-subnav hidden>
+			<div class="ttc-subnav__inner">
+				<a class="ttc-subnav__link" href="shop.html" data-sub-cat="all">&#128722; All Products</a>
+				<a class="ttc-subnav__link" href="shop.html?cat=atta-thekua" data-sub-cat="atta-thekua">&#127806; Atta Thekua</a>
+				<a class="ttc-subnav__link" href="shop.html?cat=chhath-puja" data-sub-cat="chhath-puja">&#129684; Chhath Puja Special</a>
+				<a class="ttc-subnav__link" href="shop.html?cat=signature-jar" data-sub-cat="signature-jar">&#127855; Signature Jars</a>
+				<a class="ttc-subnav__link" href="shop.html?cat=combo-pack" data-sub-cat="combo-pack">&#127873; Combo Packs</a>
+			</div>
+		</div>
 		<div class="ttc-hdr__panel" id="ttc-hdr-panel" data-hdr-panel hidden>
 			<nav class="ttc-hdr__panel-nav" aria-label="Menu">
 				<ul class="ttc-hdr__list" role="list">
 					<li class="ttc-hdr__in" style="--i:0">
-						<a class="ttc-hdr__row" href="#shop"><span>Shop</span><svg
+						<a class="ttc-hdr__row" href="shop.html"><span>All Products (Shop)</span><svg
 								class="ttc-hdr__row-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
 								<path d="M5 12h14M13 6l6 6-6 6" />
 							</svg></a>
 					</li>
 					<li class="ttc-hdr__in" style="--i:1">
+						<a class="ttc-hdr__row" href="shop.html?cat=atta-thekua"><span>Atta Thekua</span><svg
+								class="ttc-hdr__row-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+								<path d="M5 12h14M13 6l6 6-6 6" />
+							</svg></a>
+					</li>
+					<li class="ttc-hdr__in" style="--i:2">
+						<a class="ttc-hdr__row" href="shop.html?cat=chhath-puja"><span>Chhath Puja Special</span><svg
+								class="ttc-hdr__row-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+								<path d="M5 12h14M13 6l6 6-6 6" />
+							</svg></a>
+					</li>
+					<li class="ttc-hdr__in" style="--i:3">
+						<a class="ttc-hdr__row" href="shop.html?cat=signature-jar"><span>Signature Jars</span><svg
+								class="ttc-hdr__row-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+								<path d="M5 12h14M13 6l6 6-6 6" />
+							</svg></a>
+					</li>
+					<li class="ttc-hdr__in" style="--i:4">
+						<a class="ttc-hdr__row" href="shop.html?cat=combo-pack"><span>Combo Packs</span><svg
+								class="ttc-hdr__row-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+								<path d="M5 12h14M13 6l6 6-6 6" />
+							</svg></a>
+					</li>
+					<li class="ttc-hdr__in" style="--i:5">
 						<a class="ttc-hdr__row" href="#contact"><span>Contact</span><svg
 								class="ttc-hdr__row-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
 								<path d="M5 12h14M13 6l6 6-6 6" />
@@ -2058,6 +2095,221 @@
 							Every variant comes in 250g, 500g, 1kg and 2kg jars.</p>
 					</div>
 				</div>
+				<div class="ttc-msp-stage" id="most-selling" data-msp-stage>
+					<div class="ttc-msp__pin">
+						<div class="ttc-msp__head">
+							<div>
+								<span class="ttc-msp__eyebrow">Customer Favourites</span>
+								<h3 class="ttc-msp__title">Most Selling Products</h3>
+							</div>
+							<a class="ttc-msp__all" href="shop.html">See All Products <span aria-hidden="true">&rarr;</span></a>
+						</div>
+						<div class="ttc-msp__viewport" data-msp-viewport>
+							<div class="ttc-msp__grid" data-msp-grid>
+								<article class="ttc-msp__card">
+									<div class="ttc-msp__media">
+										<span class="ttc-msp__badge">-15%</span>
+										<img src="assest/Combos Pack/Combos Pack/JAR 800GM.png" alt="3 Flavour Combo Pack (400g each)" loading="lazy" decoding="async">
+										<button type="button" class="ttc-msp__topwish" data-wish-btn title="Add to Wishlist" aria-label="Add to Wishlist">&#9825;</button>
+									</div>
+									<span class="ttc-msp__cat">Chhath Puja Special</span>
+									<h4 class="ttc-msp__name">3 Flavour Combo Pack (400g each)</h4>
+									<div class="ttc-msp__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+									<p class="ttc-msp__price"><del>&#8377;1,299</del> <ins>&#8377;1,099</ins></p>
+									<div class="ttc-msp__stock">
+										<div class="ttc-msp__stock-row"><span>Available: <b>7</b></span><span>Sold: <b>27</b></span></div>
+										<div class="ttc-msp__bar"><i style="width:79%"></i></div>
+									</div>
+									<div class="ttc-msp__actions">
+										<div class="ttc-msp__qty">
+											<button type="button" data-qty-dec aria-label="Decrease quantity">&minus;</button>
+											<span data-qty-val>1</span>
+											<button type="button" data-qty-inc aria-label="Increase quantity">+</button>
+										</div>
+										<button type="button" class="ttc-msp__btn" data-msp-add>ADD TO CART</button>
+									</div>
+									<a href="checkout.html?mode=buynow" class="ttc-msp__buy" data-msp-buy>BUY NOW &rarr;</a>
+								</article>
+
+								<article class="ttc-msp__card">
+									<div class="ttc-msp__media">
+										<span class="ttc-msp__badge">-12%</span>
+										<img src="assest/Crunchy Thekua Images/Crunchy Thekua Images/Crunchy Thekua Pouch 200Gm/01.png" alt="Gulgul Thekua Sample Pack of 3" loading="lazy" decoding="async">
+										<button type="button" class="ttc-msp__topwish" data-wish-btn title="Add to Wishlist" aria-label="Add to Wishlist">&#9825;</button>
+									</div>
+									<span class="ttc-msp__cat">Chhath Puja Special</span>
+									<h4 class="ttc-msp__name">Gulgul Thekua Sample Pack of 3</h4>
+									<div class="ttc-msp__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+									<p class="ttc-msp__price"><del>&#8377;1,699</del> <ins>&#8377;1,499</ins></p>
+									<div class="ttc-msp__stock">
+										<div class="ttc-msp__stock-row"><span>Available: <b>22</b></span><span>Sold: <b>12</b></span></div>
+										<div class="ttc-msp__bar"><i style="width:35%"></i></div>
+									</div>
+									<div class="ttc-msp__actions">
+										<div class="ttc-msp__qty">
+											<button type="button" data-qty-dec aria-label="Decrease quantity">&minus;</button>
+											<span data-qty-val>1</span>
+											<button type="button" data-qty-inc aria-label="Increase quantity">+</button>
+										</div>
+										<button type="button" class="ttc-msp__btn" data-msp-add>ADD TO CART</button>
+									</div>
+									<a href="checkout.html?mode=buynow" class="ttc-msp__buy" data-msp-buy>BUY NOW &rarr;</a>
+								</article>
+
+								<article class="ttc-msp__card">
+									<div class="ttc-msp__media">
+										<span class="ttc-msp__badge">UP TO 25%</span>
+										<img src="assest/Gur Thekua Images/Gur Thekua Images/Gur Thekua - 400GM - Jar/01.png" alt="Sooji Coconut Thekua with Desi Ghee" loading="lazy" decoding="async">
+										<button type="button" class="ttc-msp__topwish" data-wish-btn title="Add to Wishlist" aria-label="Add to Wishlist">&#9825;</button>
+									</div>
+									<span class="ttc-msp__cat">Atta Thekua</span>
+									<h4 class="ttc-msp__name">Sooji Coconut Thekua with Desi Ghee</h4>
+									<div class="ttc-msp__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+									<p class="ttc-msp__price"><ins>&#8377;269 &ndash; &#8377;749</ins></p>
+									<div class="ttc-msp__stock">
+										<div class="ttc-msp__stock-row"><span>Available: <b>28</b></span><span>Sold: <b>36</b></span></div>
+										<div class="ttc-msp__bar"><i style="width:56%"></i></div>
+									</div>
+									<div class="ttc-msp__actions">
+										<div class="ttc-msp__qty">
+											<button type="button" data-qty-dec aria-label="Decrease quantity">&minus;</button>
+											<span data-qty-val>1</span>
+											<button type="button" data-qty-inc aria-label="Increase quantity">+</button>
+										</div>
+										<button type="button" class="ttc-msp__btn" data-msp-add>SELECT OPTIONS</button>
+									</div>
+									<a href="checkout.html?mode=buynow" class="ttc-msp__buy" data-msp-buy>BUY NOW &rarr;</a>
+								</article>
+
+								<article class="ttc-msp__card">
+									<div class="ttc-msp__media">
+										<span class="ttc-msp__badge">UP TO 22%</span>
+										<img src="assest/Combos Pack/Combos Pack/JAR 400GM.png" alt="Traditional Thekua Combo Pack" loading="lazy" decoding="async">
+										<button type="button" class="ttc-msp__topwish" data-wish-btn title="Add to Wishlist" aria-label="Add to Wishlist">&#9825;</button>
+									</div>
+									<span class="ttc-msp__cat">Atta Thekua</span>
+									<h4 class="ttc-msp__name">Traditional Thekua 2-Flavour Combo</h4>
+									<div class="ttc-msp__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+									<p class="ttc-msp__price"><del>&#8377;638</del> <ins>&#8377;499</ins></p>
+									<div class="ttc-msp__stock">
+										<div class="ttc-msp__stock-row"><span>Available: <b>30</b></span><span>Sold: <b>34</b></span></div>
+										<div class="ttc-msp__bar"><i style="width:53%"></i></div>
+									</div>
+									<div class="ttc-msp__actions">
+										<div class="ttc-msp__qty">
+											<button type="button" data-qty-dec aria-label="Decrease quantity">&minus;</button>
+											<span data-qty-val>1</span>
+											<button type="button" data-qty-inc aria-label="Increase quantity">+</button>
+										</div>
+										<button type="button" class="ttc-msp__btn" data-msp-add>ADD TO CART</button>
+									</div>
+									<a href="checkout.html?mode=buynow" class="ttc-msp__buy" data-msp-buy>BUY NOW &rarr;</a>
+								</article>
+
+								<article class="ttc-msp__card">
+									<div class="ttc-msp__media">
+										<span class="ttc-msp__badge">UP TO 25%</span>
+										<img src="assest/Gur Thekua Images/Gur Thekua Images/Gur Thekua - 200GM - Pouch/01.png" alt="Wheat &amp; Jaggery Thekua" loading="lazy" decoding="async">
+										<button type="button" class="ttc-msp__topwish" data-wish-btn title="Add to Wishlist" aria-label="Add to Wishlist">&#9825;</button>
+									</div>
+									<span class="ttc-msp__cat">Atta Thekua</span>
+									<h4 class="ttc-msp__name">Wheat &amp; Jaggery Thekua (Gur Pouch)</h4>
+									<div class="ttc-msp__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+									<p class="ttc-msp__price"><ins>&#8377;269 &ndash; &#8377;749</ins></p>
+									<div class="ttc-msp__stock">
+										<div class="ttc-msp__stock-row"><span>Available: <b>21</b></span><span>Sold: <b>19</b></span></div>
+										<div class="ttc-msp__bar"><i style="width:48%"></i></div>
+									</div>
+									<div class="ttc-msp__actions">
+										<div class="ttc-msp__qty">
+											<button type="button" data-qty-dec aria-label="Decrease quantity">&minus;</button>
+											<span data-qty-val>1</span>
+											<button type="button" data-qty-inc aria-label="Increase quantity">+</button>
+										</div>
+										<button type="button" class="ttc-msp__btn" data-msp-add>SELECT OPTIONS</button>
+									</div>
+									<a href="checkout.html?mode=buynow" class="ttc-msp__buy" data-msp-buy>BUY NOW &rarr;</a>
+								</article>
+
+								<article class="ttc-msp__card">
+									<div class="ttc-msp__media">
+										<span class="ttc-msp__badge">-10%</span>
+										<img src="assest/Crunchy Thekua Images/Crunchy Thekua Images/Crunchy Thekua Jar  - 400GM/01.png" alt="Crunchy Desi Ghee Thekua 400g Jar" loading="lazy" decoding="async">
+										<button type="button" class="ttc-msp__topwish" data-wish-btn title="Add to Wishlist" aria-label="Add to Wishlist">&#9825;</button>
+									</div>
+									<span class="ttc-msp__cat">Signature Jar</span>
+									<h4 class="ttc-msp__name">Crunchy Desi Ghee Thekua (400g Jar)</h4>
+									<div class="ttc-msp__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+									<p class="ttc-msp__price"><del>&#8377;349</del> <ins>&#8377;299</ins></p>
+									<div class="ttc-msp__stock">
+										<div class="ttc-msp__stock-row"><span>Available: <b>18</b></span><span>Sold: <b>44</b></span></div>
+										<div class="ttc-msp__bar"><i style="width:71%"></i></div>
+									</div>
+									<div class="ttc-msp__actions">
+										<div class="ttc-msp__qty">
+											<button type="button" data-qty-dec aria-label="Decrease quantity">&minus;</button>
+											<span data-qty-val>1</span>
+											<button type="button" data-qty-inc aria-label="Increase quantity">+</button>
+										</div>
+										<button type="button" class="ttc-msp__btn" data-msp-add>ADD TO CART</button>
+									</div>
+									<a href="checkout.html?mode=buynow" class="ttc-msp__buy" data-msp-buy>BUY NOW &rarr;</a>
+								</article>
+
+								<article class="ttc-msp__card">
+									<div class="ttc-msp__media">
+										<span class="ttc-msp__badge">-18%</span>
+										<img src="assest/Combos Pack/Combos Pack/POUCH 200GM.png" alt="Travel Duo Pouch Combo (2x200g)" loading="lazy" decoding="async">
+										<button type="button" class="ttc-msp__topwish" data-wish-btn title="Add to Wishlist" aria-label="Add to Wishlist">&#9825;</button>
+									</div>
+									<span class="ttc-msp__cat">Combo Pack</span>
+									<h4 class="ttc-msp__name">Travel Duo Pouch Combo (2&times;200g)</h4>
+									<div class="ttc-msp__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+									<p class="ttc-msp__price"><del>&#8377;399</del> <ins>&#8377;329</ins></p>
+									<div class="ttc-msp__stock">
+										<div class="ttc-msp__stock-row"><span>Available: <b>15</b></span><span>Sold: <b>31</b></span></div>
+										<div class="ttc-msp__bar"><i style="width:67%"></i></div>
+									</div>
+									<div class="ttc-msp__actions">
+										<div class="ttc-msp__qty">
+											<button type="button" data-qty-dec aria-label="Decrease quantity">&minus;</button>
+											<span data-qty-val>1</span>
+											<button type="button" data-qty-inc aria-label="Increase quantity">+</button>
+										</div>
+										<button type="button" class="ttc-msp__btn" data-msp-add>ADD TO CART</button>
+									</div>
+									<a href="checkout.html?mode=buynow" class="ttc-msp__buy" data-msp-buy>BUY NOW &rarr;</a>
+								</article>
+
+								<article class="ttc-msp__card">
+									<div class="ttc-msp__media">
+										<span class="ttc-msp__badge">NEW</span>
+										<img src="assest/Gur Thekua Images/Gur Thekua Images/Gur Thekua - 400GM - Jar/02.png" alt="Pure Organic Jaggery Family Jar" loading="lazy" decoding="async">
+										<button type="button" class="ttc-msp__topwish" data-wish-btn title="Add to Wishlist" aria-label="Add to Wishlist">&#9825;</button>
+									</div>
+									<span class="ttc-msp__cat">Signature Jar</span>
+									<h4 class="ttc-msp__name">Pure Organic Jaggery Family Jar</h4>
+									<div class="ttc-msp__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+									<p class="ttc-msp__price"><del>&#8377;329</del> <ins>&#8377;279</ins></p>
+									<div class="ttc-msp__stock">
+										<div class="ttc-msp__stock-row"><span>Available: <b>12</b></span><span>Sold: <b>38</b></span></div>
+										<div class="ttc-msp__bar"><i style="width:76%"></i></div>
+									</div>
+									<div class="ttc-msp__actions">
+										<div class="ttc-msp__qty">
+											<button type="button" data-qty-dec aria-label="Decrease quantity">&minus;</button>
+											<span data-qty-val>1</span>
+											<button type="button" data-qty-inc aria-label="Increase quantity">+</button>
+										</div>
+										<button type="button" class="ttc-msp__btn" data-msp-add>ADD TO CART</button>
+									</div>
+									<a href="checkout.html?mode=buynow" class="ttc-msp__buy" data-msp-buy>BUY NOW &rarr;</a>
+								</article>
+							</div>
+						</div>
+					</div>
+				</div>
+
 				<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 					<symbol id="ttc-art-jaggery" viewBox="3 8 36 30" stroke-width=".5">
 						<path pathLength="1" d="M11 15.5l9-5.5 9 5.5v10.5l-9 5.5-9-5.5z" />
@@ -2091,220 +2343,6 @@
 						<path pathLength="1" d="M62 100c3 1 8 0 11-2" />
 					</symbol>
 				</svg>
-				<div class="ttc-range" data-range data-anim="up">
-					<div class="ttc-packs" data-packs data-list="homepage_products">
-						<article class="ttc-pack ttc-pack--jaggery" data-pack="0" data-type="jaggery">
-							<div class="ttc-pack__body">
-								<h3 class="ttc-pack__name"><a
-										href="#shop"
-										data-pack-link data-track="select_item">Jaggery</a></h3>
-								<p class="ttc-pack__desc">Wheat, gur, ghee, khopra.</p>
-								<p class="ttc-pack__rating" data-pack-rating><span aria-hidden="true">★</span> <span
-										data-pack-rating-text>4.9 · 8 reviews</span></p>
-								<div class="ttc-seg" role="radiogroup" aria-label="Jar size – Jaggery"
-									style="--n:4;--sel:0" data-seg>
-									<button type="button" class="ttc-seg__opt" role="radio" aria-checked="true"
-										tabindex="0" data-size="250g" data-id="2035"
-										data-url="#shop"
-										data-price="279" data-regular="329" data-stock="1" data-rating="4.9"
-										data-reviews="8"><span class="ttc-seg__size">250g</span></button>
-									<button type="button" class="ttc-seg__opt" role="radio" aria-checked="false"
-										tabindex="-1" data-size="500g" data-id="2172"
-										data-url="#shop"
-										data-price="489" data-regular="609" data-stock="1" data-rating="5.0"
-										data-reviews="8"><span class="ttc-seg__size">500g</span></button>
-									<button type="button" class="ttc-seg__opt" role="radio" aria-checked="false"
-										tabindex="-1" data-size="1kg" data-id="6537118187860"
-										data-url="#shop"
-										data-price="879" data-regular="1169" data-stock="1" data-rating="5.0"
-										data-reviews="8"><span class="ttc-seg__size">1kg</span></button>
-									<button type="button" class="ttc-seg__opt" role="radio" aria-checked="false"
-										tabindex="-1" data-size="2kg" data-id="2177"
-										data-url="#shop"
-										data-price="1669" data-regular="2319" data-stock="1" data-rating="5.0"
-										data-reviews="2"><span class="ttc-seg__size">2kg</span></button>
-								</div>
-								<div class="ttc-pack__buy">
-									<p class="ttc-pack__price" data-pack-price>
-										<del>&#8377;329</del>
-										<ins>&#8377;279</ins>
-									</p>
-									<button type="button" class="ttc-btn ttc-btn--primary ttc-pack__add"
-										data-pack-add><svg class="ttc-pack__cart-ico" viewBox="0 0 24 24"
-											aria-hidden="true" focusable="false">
-											<path
-												d="M3 4h2.2l2.2 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 8H6.2" />
-											<circle cx="9.5" cy="20" r="1.2" />
-											<circle cx="17.5" cy="20" r="1.2" />
-										</svg><span data-letters>Add to cart</span><span class="ttc-pack__add-state"
-											aria-live="polite" data-add-state></span></button>
-									<a class="ttc-btn ttc-btn--ghost ttc-pack__notify"
-										href="#shop"
-										data-pack-notify hidden>Notify me</a>
-								</div>
-								<p class="ttc-pack__state" aria-live="polite" data-pack-state></p>
-							</div>
-						</article>
-						<article class="ttc-pack ttc-pack--jaggery-with-dry-fruits" data-pack="1"
-							data-type="jaggery-with-dry-fruits">
-							<div class="ttc-pack__body">
-								<h3 class="ttc-pack__name"><a
-										href="#shop"
-										data-pack-link data-track="select_item">Jaggery with Dry Fruits</a></h3>
-								<p class="ttc-pack__desc">Wheat, gur, ghee, khopra, almonds and cashews.</p>
-								<p class="ttc-pack__rating" data-pack-rating><span aria-hidden="true">★</span> <span
-										data-pack-rating-text>4.9 · 8 reviews</span></p>
-								<div class="ttc-seg" role="radiogroup" aria-label="Jar size – Jaggery with Dry Fruits"
-									style="--n:4;--sel:0" data-seg>
-									<button type="button" class="ttc-seg__opt" role="radio" aria-checked="true"
-										tabindex="0" data-size="250g" data-id="6537118187814"
-										data-url="#shop"
-										data-price="389" data-regular="479" data-stock="1" data-rating="4.9"
-										data-reviews="8"><span class="ttc-seg__size">250g</span></button>
-									<button type="button" class="ttc-seg__opt" role="radio" aria-checked="false"
-										tabindex="-1" data-size="500g" data-id="6537118187813"
-										data-url="#shop"
-										data-price="599" data-regular="769" data-stock="1" data-rating="5.0"
-										data-reviews="8"><span class="ttc-seg__size">500g</span></button>
-									<button type="button" class="ttc-seg__opt" role="radio" aria-checked="false"
-										tabindex="-1" data-size="1kg" data-id="6537118187861"
-										data-url="#shop"
-										data-price="999" data-regular="1369" data-stock="1" data-rating="5.0"
-										data-reviews="8"><span class="ttc-seg__size">1kg</span></button>
-									<button type="button" class="ttc-seg__opt" role="radio" aria-checked="false"
-										tabindex="-1" data-size="2kg" data-id="6537118187812"
-										data-url="#shop"
-										data-price="1789" data-regular="2559" data-stock="1" data-rating="5.0"
-										data-reviews="2"><span class="ttc-seg__size">2kg</span></button>
-								</div>
-								<div class="ttc-pack__buy">
-									<p class="ttc-pack__price" data-pack-price>
-										<del>&#8377;479</del>
-										<ins>&#8377;389</ins>
-									</p>
-									<button type="button" class="ttc-btn ttc-btn--primary ttc-pack__add"
-										data-pack-add><svg class="ttc-pack__cart-ico" viewBox="0 0 24 24"
-											aria-hidden="true" focusable="false">
-											<path
-												d="M3 4h2.2l2.2 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 8H6.2" />
-											<circle cx="9.5" cy="20" r="1.2" />
-											<circle cx="17.5" cy="20" r="1.2" />
-										</svg><span data-letters>Add to cart</span><span class="ttc-pack__add-state"
-											aria-live="polite" data-add-state></span></button>
-									<a class="ttc-btn ttc-btn--ghost ttc-pack__notify"
-										href="#shop"
-										data-pack-notify hidden>Notify me</a>
-								</div>
-								<p class="ttc-pack__state" aria-live="polite" data-pack-state></p>
-							</div>
-						</article>
-						<article class="ttc-pack ttc-pack--sugar" data-pack="2" data-type="sugar">
-							<div class="ttc-pack__body">
-								<h3 class="ttc-pack__name"><a
-										href="#shop"
-										data-pack-link data-track="select_item">Sugar</a></h3>
-								<p class="ttc-pack__desc">Wheat, sugar, ghee, khopra.</p>
-								<p class="ttc-pack__rating" data-pack-rating><span aria-hidden="true">★</span> <span
-										data-pack-rating-text>4.9 · 8 reviews</span></p>
-								<div class="ttc-seg" role="radiogroup" aria-label="Jar size – Sugar"
-									style="--n:4;--sel:0" data-seg>
-									<button type="button" class="ttc-seg__opt" role="radio" aria-checked="true"
-										tabindex="0" data-size="250g" data-id="2036"
-										data-url="#shop"
-										data-price="229" data-regular="269" data-stock="1" data-rating="4.9"
-										data-reviews="8"><span class="ttc-seg__size">250g</span></button>
-									<button type="button" class="ttc-seg__opt" role="radio" aria-checked="false"
-										tabindex="-1" data-size="500g" data-id="2173"
-										data-url="#shop"
-										data-price="449" data-regular="559" data-stock="1" data-rating="5.0"
-										data-reviews="8"><span class="ttc-seg__size">500g</span></button>
-									<button type="button" class="ttc-seg__opt" role="radio" aria-checked="false"
-										tabindex="-1" data-size="1kg" data-id="6537118187863"
-										data-url="#shop"
-										data-price="849" data-regular="1129" data-stock="1" data-rating="5.0"
-										data-reviews="8"><span class="ttc-seg__size">1kg</span></button>
-									<button type="button" class="ttc-seg__opt" role="radio" aria-checked="false"
-										tabindex="-1" data-size="2kg" data-id="2178"
-										data-url="#shop"
-										data-price="1599" data-regular="2219" data-stock="1" data-rating="5.0"
-										data-reviews="2"><span class="ttc-seg__size">2kg</span></button>
-								</div>
-								<div class="ttc-pack__buy">
-									<p class="ttc-pack__price" data-pack-price>
-										<del>&#8377;269</del>
-										<ins>&#8377;229</ins>
-									</p>
-									<button type="button" class="ttc-btn ttc-btn--primary ttc-pack__add"
-										data-pack-add><svg class="ttc-pack__cart-ico" viewBox="0 0 24 24"
-											aria-hidden="true" focusable="false">
-											<path
-												d="M3 4h2.2l2.2 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 8H6.2" />
-											<circle cx="9.5" cy="20" r="1.2" />
-											<circle cx="17.5" cy="20" r="1.2" />
-										</svg><span data-letters>Add to cart</span><span class="ttc-pack__add-state"
-											aria-live="polite" data-add-state></span></button>
-									<a class="ttc-btn ttc-btn--ghost ttc-pack__notify"
-										href="#shop"
-										data-pack-notify hidden>Notify me</a>
-								</div>
-								<p class="ttc-pack__state" aria-live="polite" data-pack-state></p>
-							</div>
-						</article>
-						<article class="ttc-pack ttc-pack--sugar-with-dry-fruits" data-pack="3"
-							data-type="sugar-with-dry-fruits">
-							<div class="ttc-pack__body">
-								<h3 class="ttc-pack__name"><a
-										href="#shop"
-										data-pack-link data-track="select_item">Sugar with Dry Fruits</a></h3>
-								<p class="ttc-pack__desc">Wheat, sugar, ghee, khopra, almonds and cashews.</p>
-								<p class="ttc-pack__rating" data-pack-rating><span aria-hidden="true">★</span> <span
-										data-pack-rating-text>4.9 · 8 reviews</span></p>
-								<div class="ttc-seg" role="radiogroup" aria-label="Jar size – Sugar with Dry Fruits"
-									style="--n:4;--sel:0" data-seg>
-									<button type="button" class="ttc-seg__opt" role="radio" aria-checked="true"
-										tabindex="0" data-size="250g" data-id="6537118187830"
-										data-url="#shop"
-										data-price="349" data-regular="429" data-stock="1" data-rating="4.9"
-										data-reviews="8"><span class="ttc-seg__size">250g</span></button>
-									<button type="button" class="ttc-seg__opt" role="radio" aria-checked="false"
-										tabindex="-1" data-size="500g" data-id="6537118187829"
-										data-url="#shop"
-										data-price="569" data-regular="729" data-stock="1" data-rating="5.0"
-										data-reviews="8"><span class="ttc-seg__size">500g</span></button>
-									<button type="button" class="ttc-seg__opt" role="radio" aria-checked="false"
-										tabindex="-1" data-size="1kg" data-id="6537118187862"
-										data-url="#shop"
-										data-price="969" data-regular="1329" data-stock="1" data-rating="5.0"
-										data-reviews="8"><span class="ttc-seg__size">1kg</span></button>
-									<button type="button" class="ttc-seg__opt" role="radio" aria-checked="false"
-										tabindex="-1" data-size="2kg" data-id="6537118187828"
-										data-url="#shop"
-										data-price="1749" data-regular="2499" data-stock="1" data-rating="5.0"
-										data-reviews="2"><span class="ttc-seg__size">2kg</span></button>
-								</div>
-								<div class="ttc-pack__buy">
-									<p class="ttc-pack__price" data-pack-price>
-										<del>&#8377;429</del>
-										<ins>&#8377;349</ins>
-									</p>
-									<button type="button" class="ttc-btn ttc-btn--primary ttc-pack__add"
-										data-pack-add><svg class="ttc-pack__cart-ico" viewBox="0 0 24 24"
-											aria-hidden="true" focusable="false">
-											<path
-												d="M3 4h2.2l2.2 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 8H6.2" />
-											<circle cx="9.5" cy="20" r="1.2" />
-											<circle cx="17.5" cy="20" r="1.2" />
-										</svg><span data-letters>Add to cart</span><span class="ttc-pack__add-state"
-											aria-live="polite" data-add-state></span></button>
-									<a class="ttc-btn ttc-btn--ghost ttc-pack__notify"
-										href="#shop"
-										data-pack-notify hidden>Notify me</a>
-								</div>
-								<p class="ttc-pack__state" aria-live="polite" data-pack-state></p>
-							</div>
-						</article>
-					</div>
-				</div>
 				<ul class="ttc-trust" role="list" data-anim="up">
 					<li class="ttc-trust__item"><span class="ttc-trust__k">Made after you order</span><span
 							class="ttc-trust__v">Your batch starts when your order comes in.</span></li>
@@ -2317,7 +2355,188 @@
 			</div>
 		</section>
 
-		<!-- S5. YOUR TUESDAY MEETHA: three ordinary occasions as tabs; each one links to the jar size that suits it. -->
+		<!-- ABOUT SECTION (Matching Farmley split layout with right-edge Thekua bowl & scattered ingredients) -->
+		<section class="ttc-sec ttc-fm-about" id="about-gulgul" aria-labelledby="ttc-fm-about-title">
+			<div class="ttc-fm__shell ttc-fm-about__wrap">
+				<div class="ttc-fm-about__copy">
+					<span class="ttc-fm__bar" aria-hidden="true"></span>
+					<h2 class="ttc-fm__title" id="ttc-fm-about-title">About Gulgul Thekua</h2>
+					<p class="ttc-fm__text">We're reimagining traditional snacking as a delightfully purposeful part of everyday life, with great taste, wholesome ingredients and no compromise.</p>
+					<a class="ttc-fm-about__btn" href="#shop">Know Our Story <span aria-hidden="true">&rsaquo;</span></a>
+				</div>
+			</div>
+			<div class="ttc-fm-about__media" aria-hidden="true">
+				<img class="ttc-fm-about__plate" src="assets/img/about-thekua-bowl.jpg" alt="" loading="lazy" decoding="async">
+			</div>
+		</section>
+
+		<!-- OWNER'S HANDPICK ITEMS SECTION (2x3 Mini-Cards + Spotlight Feature Card) -->
+		<section class="ttc-sec ttc-hp-sec" id="handpick-items" aria-labelledby="ttc-hp-title">
+			<div class="ttc-hp__shell">
+				<header class="ttc-hp__head">
+					<div>
+						<span class="ttc-hp__eyebrow">Curated by the Founders</span>
+						<h2 class="ttc-hp__title" id="ttc-hp-title">Owner’s Handpick Items</h2>
+					</div>
+					<a class="ttc-hp__all" href="shop.html">See All Products <span aria-hidden="true">&rarr;</span></a>
+				</header>
+
+				<div class="ttc-hp__layout">
+					<div class="ttc-hp__spot">
+						<span class="ttc-hp__spot-pill">&#9733; Founder’s #1 Pick</span>
+						<div class="ttc-hp__spot-visual">
+							<img class="ttc-hp__spot-img" src="assets/img/thekuaa-nobg.png" alt="100% Natural Handmade Thekua" loading="lazy" decoding="async">
+						</div>
+						<div class="ttc-hp__spot-copy">
+							<span class="ttc-hp__spot-tag">100% Natural &bull; Pure Desi Ghee</span>
+							<h3>Signature Mithila Thekua</h3>
+							<p>Hand-pressed in small batches using stone-ground wheat, organic jaggery &amp; A2 cow ghee.</p>
+							<div class="ttc-hp__spot-foot">
+								<a class="ttc-hp__spot-btn" href="product.html?slug=sooji-coconut-thekua">Shop Signature &rarr;</a>
+								<span class="ttc-hp__spot-price">From &#8377;269</span>
+							</div>
+						</div>
+					</div>
+
+					<div class="ttc-hp__grid">
+						<a class="ttc-hp__item" href="product.html?slug=3-flavour-combo-pack">
+							<div class="ttc-hp__thumb">
+								<span class="ttc-hp__tag">-4%</span>
+								<img src="assest/Combos Pack/Combos Pack/POUCH 200GM.png" alt="Gujiya Pack of 3" loading="lazy" decoding="async">
+							</div>
+							<div class="ttc-hp__meta">
+								<h4>Gujiya Pack of 3</h4>
+								<div class="ttc-hp__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+								<div class="ttc-hp__bottom">
+									<p class="ttc-hp__price"><del>&#8377;1,569</del> <ins>&#8377;1,499</ins></p>
+									<span class="ttc-hp__go" aria-hidden="true">&rarr;</span>
+								</div>
+							</div>
+						</a>
+
+						<a class="ttc-hp__item" href="product.html?slug=3-flavour-combo-pack">
+							<div class="ttc-hp__thumb">
+								<span class="ttc-hp__tag">-15%</span>
+								<img src="assest/Combos Pack/Combos Pack/JAR 800GM.png" alt="3 Flavour Combo" loading="lazy" decoding="async">
+							</div>
+							<div class="ttc-hp__meta">
+								<h4>3 Flavour Combo</h4>
+								<div class="ttc-hp__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+								<div class="ttc-hp__bottom">
+									<p class="ttc-hp__price"><del>&#8377;1,299</del> <ins>&#8377;1,099</ins></p>
+									<span class="ttc-hp__go" aria-hidden="true">&rarr;</span>
+								</div>
+							</div>
+						</a>
+
+						<a class="ttc-hp__item" href="product.html?slug=gulgul-sample-pack-3">
+							<div class="ttc-hp__thumb">
+								<span class="ttc-hp__tag">-12%</span>
+								<img src="assest/Crunchy Thekua Images/Crunchy Thekua Images/Crunchy Thekua Pouch 200Gm/01.png" alt="Gulgul Thekua Sample" loading="lazy" decoding="async">
+							</div>
+							<div class="ttc-hp__meta">
+								<h4>Gulgul Thekua Sample</h4>
+								<div class="ttc-hp__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+								<div class="ttc-hp__bottom">
+									<p class="ttc-hp__price"><del>&#8377;1,699</del> <ins>&#8377;1,499</ins></p>
+									<span class="ttc-hp__go" aria-hidden="true">&rarr;</span>
+								</div>
+							</div>
+						</a>
+
+						<a class="ttc-hp__item" href="product.html?slug=sooji-coconut-thekua">
+							<div class="ttc-hp__thumb">
+								<span class="ttc-hp__tag">Bestseller</span>
+								<img src="assest/Gur Thekua Images/Gur Thekua Images/Gur Thekua - 400GM - Jar/01.png" alt="Sooji Coconut Thekua" loading="lazy" decoding="async">
+							</div>
+							<div class="ttc-hp__meta">
+								<h4>Sooji Coconut Thekua</h4>
+								<div class="ttc-hp__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+								<div class="ttc-hp__bottom">
+									<p class="ttc-hp__price"><ins>&#8377;269 &ndash; &#8377;749</ins></p>
+									<span class="ttc-hp__go" aria-hidden="true">&rarr;</span>
+								</div>
+							</div>
+						</a>
+
+						<a class="ttc-hp__item" href="product.html?slug=traditional-2-flavour-combo">
+							<div class="ttc-hp__thumb">
+								<span class="ttc-hp__tag">-22%</span>
+								<img src="assest/Combos Pack/Combos Pack/JAR 400GM.png" alt="Traditional Thekua" loading="lazy" decoding="async">
+							</div>
+							<div class="ttc-hp__meta">
+								<h4>Traditional Thekua</h4>
+								<div class="ttc-hp__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+								<div class="ttc-hp__bottom">
+									<p class="ttc-hp__price"><del>&#8377;638</del> <ins>&#8377;499</ins></p>
+									<span class="ttc-hp__go" aria-hidden="true">&rarr;</span>
+								</div>
+							</div>
+						</a>
+
+						<a class="ttc-hp__item" href="product.html?slug=wheat-jaggery-thekua">
+							<div class="ttc-hp__thumb">
+								<span class="ttc-hp__tag">Pure Gur</span>
+								<img src="assest/Gur Thekua Images/Gur Thekua Images/Gur Thekua - 200GM - Pouch/01.png" alt="Wheat &amp; Jaggery" loading="lazy" decoding="async">
+							</div>
+							<div class="ttc-hp__meta">
+								<h4>Wheat &amp; Jaggery</h4>
+								<div class="ttc-hp__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+								<div class="ttc-hp__bottom">
+									<p class="ttc-hp__price"><ins>&#8377;269 &ndash; &#8377;749</ins></p>
+									<span class="ttc-hp__go" aria-hidden="true">&rarr;</span>
+								</div>
+							</div>
+						</a>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- LEADERSHIP TEAM SECTION (Left Animated Story + Right Originkit 3D Ring Carousel) -->
+		<section class="ttc-sec ttc-lead-sec" id="leadership-team" data-lead-sec aria-labelledby="ttc-lead-title">
+			<div class="ttc-lead__shell">
+				<header class="ttc-lead__head">
+					<div>
+						<span class="ttc-lead__eyebrow">The Minds Behind Gulgulthekua</span>
+						<h2 class="ttc-lead__title" id="ttc-lead-title">Our Leadership Team</h2>
+					</div>
+					<span class="ttc-lead__pill">Hover or drag any portrait &rarr;</span>
+				</header>
+
+				<div class="ttc-lead__stage-grid">
+					<div class="ttc-lead__content" data-lead-content>
+						<span class="ttc-lead__role" data-lead-role>Founder — Vinay Kumar</span>
+						<h3 class="ttc-lead__heading" data-lead-heading>Rooted in Bihar, Made with Love</h3>
+						<div class="ttc-lead__body">
+							<p class="ttc-lead__p" data-lead-p1><strong>Gulgulthekua</strong> was created to preserve and celebrate the authentic taste of traditional Bihari snacks. Each recipe reflects the warmth and purity of Bihar’s food culture.</p>
+							<p class="ttc-lead__p" data-lead-p2>Vinay’s vision is to bring homemade flavors to people everywhere while maintaining trust, authenticity, and premium quality.</p>
+						</div>
+						<p class="ttc-lead__sig" data-lead-sig>— Founder, Gulgulthekua Bihari Snacks</p>
+					</div>
+
+					<div class="ttc-lead__carousel" data-lead-stage>
+						<div class="car-track" data-lead-track role="group" aria-label="Leadership portraits carousel" aria-roledescription="carousel" tabindex="0"></div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- COMPACT CTA SECTION -->
+		<section class="ttc-sec ttc-cta-sec" id="order-cta" aria-labelledby="ttc-cta-title">
+			<div class="ttc-cta__shell">
+				<div class="ttc-cta__card">
+					<div class="ttc-cta__copy">
+						<span class="ttc-cta__eyebrow">Fresh Mithila Batch · Free Shipping</span>
+						<h2 class="ttc-cta__title" id="ttc-cta-title">Craving real homemade thekua? <em>Order your fresh jar today.</em></h2>
+					</div>
+					<div class="ttc-cta__actions">
+						<a class="ttc-btn ttc-btn--primary" href="#shop"><span data-letters>Order Fresh Batch</span></a>
+						<a class="ttc-btn ttc-btn--ghost-light" href="#contact"><span data-letters>Bulk Gifting</span></a>
+					</div>
+				</div>
+			</div>
+		</section>
 	</main>
 
 	<footer class="ttc-home ttc-foot" id="contact" data-foot>
@@ -2361,8 +2580,8 @@
 				<nav class="ttc-foot__col" aria-label="My Account" data-anim="up">
 					<p class="ttc-foot__head">My Account</p>
 					<ul class="ttc-foot__links">
-						<li><a href="#profile">My Profile</a></li>
-						<li><a href="#orders">My Order History</a></li>
+						<li><a href="account.html">My Profile</a></li>
+						<li><a href="account.html">My Order History</a></li>
 						<li><a href="#wishlist">My Wishlist</a></li>
 					</ul>
 				</nav>
@@ -2395,15 +2614,18 @@
 		<div class="ttc-fly-thekua__shadow" data-fly-shadow></div>
 	</div>
 
-	<script src="assets/js/site-chrome.js" defer></script>
+	<script src="assets/js/site-chrome.js?v=20261215a" defer></script>
 	<script src="assets/js/buttons.js" defer></script>
 	<script src="assets/js/vendor/gsap.min.js" defer></script>
 	<script src="assets/js/vendor/ScrollTrigger.min.js" defer></script>
 	<script src="assets/js/vendor/lenis.min.js" defer></script>
 	<script src="assets/js/home-v2.js" defer></script>
-	<script src="assets/js/hero-hover-motion.js" defer></script>
-	<script type="module" src="assets/js/crunchy-jar-3d.js"></script>
-	<script src="assets/js/thekua-scroll.js" defer></script>
+	<script src="assets/js/hero-hover-motion.js?v=20261214c" defer></script>
+	<script type="module" src="assets/js/crunchy-jar-3d.js?v=20261214c"></script>
+	<script src="assets/js/leadership-carousel.js?v=20261215b" defer></script>
+	<script src="assets/js/most-selling.js?v=20261215c" defer></script>
+	<script src="assets/js/store-ui.js?v=20261215d" defer></script>
+	<script src="assets/js/thekua-scroll.js?v=20261215d" defer></script>
 	<script src="assets/js/hero-3d.js" defer></script>
 </body>
 

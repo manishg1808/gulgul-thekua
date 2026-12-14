@@ -123,6 +123,7 @@
       var midState = window.ttcMidJarState = window.ttcMidJarState || {
         spinY: 0, lidOpen: 0, thekuaY: 1.45, thekuaOpacity: 0, thekuaRotZ: -0.18, thekuaScale: 1, squash: 1
       };
+      var brassState = window.ttcBrassState = window.ttcBrassState || { opacity: 0, spinY: 0 };
 
       // Initial state: Pure plate in Hero, Crunchy Jar closed, Brass Dabba closed
       gsap.set(flyEl, { x: m.startX, y: m.startY, scale: 0.94, opacity: 0 });
@@ -133,6 +134,7 @@
       if (midLid) gsap.set(midLid, { x: 0, y: 0, rotation: 0 });
       if (midThekua) gsap.set(midThekua, { y: -70, scale: 1.05, rotation: -10, opacity: 0 });
       gsap.set(midState, { spinY: 0, lidOpen: 0, thekuaY: 1.45, thekuaOpacity: 0, thekuaRotZ: -0.18, thekuaScale: 1, squash: 1 });
+      gsap.set(brassState, { opacity: 0, spinY: 0 });
       gsap.set(insideThekua, { y: -70, scale: 1.04, rotation: -12, opacity: 0 });
       gsap.set(dabbaEl, { scaleX: 1, scaleY: 1, rotateY: 0 });
       gsap.set(lidEl, { x: 0, y: 0, rotation: 0, scale: 1, opacity: 0 });
@@ -248,12 +250,12 @@
 
       // 39.5 - 62: Fly from Crunchy Jar -> Final Brass Dabba while Brass lid opens
       tl.to(flyEl, {
-          x: function () { return m.endX; },
-          y: function () { return m.endY - (mobile ? 95 : 135); },
-          scale: function () { return m.endScale * 1.05; },
-          duration: 22.5,
-          ease: 'sine.inOut'
-        }, 39.5)
+        x: function () { return m.endX; },
+        y: function () { return m.endY - (mobile ? 95 : 135); },
+        scale: function () { return m.endScale * 1.05; },
+        duration: 22.5,
+        ease: 'sine.inOut'
+      }, 39.5)
         .to(flyInner, {
           rotateX: 28,
           rotateY: 360,
@@ -296,31 +298,74 @@
       // 76 - 81: Short settle beat inside open Brass Dabba
       tl.to({}, { duration: 5 }, 76);
 
-      // 81 - 100: Final Brass lid closes & seals into 9.jpg
+      // 76 - 88: Final Brass lid closes & seals into 9.jpg
       tl.to(lidEl, {
-          x: 0,
-          y: 0,
-          rotation: 0,
-          scale: 1,
-          duration: 12,
-          ease: 'power3.inOut'
-        }, 81)
-        .to(insideThekua, { opacity: 0, duration: 2.5, ease: 'none' }, 89);
+        x: 0,
+        y: 0,
+        rotation: 0,
+        scale: 1,
+        duration: 8.5,
+        ease: 'power3.inOut'
+      }, 76)
+        .to(insideThekua, { opacity: 0, duration: 2, ease: 'none' }, 82);
       if (closedEl) {
-        tl.to(closedEl, { opacity: 1, duration: 3, ease: 'power1.inOut' }, 93);
+        tl.to(closedEl, { opacity: 1, duration: 2.5, ease: 'power1.inOut' }, 84.5);
       }
-      tl.to(lidEl, { opacity: 0, duration: 2, ease: 'none' }, 94.5)
-        .to(dabbaEl, { scaleY: 0.985, scaleX: 1.01, duration: 1.5, ease: 'power1.out' }, 96.5)
-        .to(dabbaEl, { scaleY: 1, scaleX: 1, duration: 2, ease: 'sine.out' }, 98);
+      tl.to(lidEl, { opacity: 0, duration: 2, ease: 'none' }, 85.5)
+        .to(dabbaEl, { scaleY: 0.985, scaleX: 1.01, duration: 1.5, ease: 'power1.out' }, 87)
+        .to(dabbaEl, { scaleY: 1, scaleX: 1, duration: 1.5, ease: 'sine.out' }, 88.5);
+
+      // 89 - 100: Keep closed Brass Dabba sealed cleanly (100% no empty open base!)
+      tl.to({}, { duration: 11 }, 89);
     }
 
     buildTimeline();
+
+    // About Gulgul Thekua (4.webp) expands smoothly from compact width to full 100% width on scroll
+    var aboutExpand = document.querySelector('[data-about-expand]');
+    if (aboutExpand) {
+      gsap.fromTo(
+        aboutExpand,
+        { width: '78%', borderRadius: '26px' },
+        {
+          width: '100%',
+          borderRadius: '0px',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: aboutExpand,
+            start: 'top 88%',
+            end: 'top 25%',
+            scrub: 0.55
+          }
+        }
+      );
+    }
 
     var resizeTimer = 0;
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
         buildTimeline();
+
+        // About Gulgul Thekua (4.webp) expands smoothly from compact width to full 100% width on scroll
+        var aboutExpand = document.querySelector('[data-about-expand]');
+        if (aboutExpand) {
+          gsap.fromTo(
+            aboutExpand,
+            { width: '78%', borderRadius: '26px' },
+            {
+              width: '100%',
+              borderRadius: '0px',
+              ease: 'none',
+              scrollTrigger: {
+                trigger: aboutExpand,
+                start: 'top 88%',
+                end: 'top 25%',
+                scrub: 0.55
+              }
+            }
+          );
+        }
         ScrollTrigger.refresh();
       }, 180);
     });

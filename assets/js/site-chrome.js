@@ -1,4 +1,4 @@
-﻿/*
+/*
  * SITE CHROME: the behaviour of the header and footer every page shares (markup: inc/custom/layout/site-chrome.php).
  * The announcement bar, the header's paper / hidden / open states and the phone menu, the cart button bridge to Modern
  * Cart, the WhatsApp and email sign-ups, the footer wordmark, and --ttc-header-h for anything sticky under the header.
@@ -50,6 +50,14 @@
 			if ( e.target.closest( '.ttc-hdr__item--sub' ) ) { return; }
 			Array.prototype.forEach.call( hdr.querySelectorAll( '[data-hdr-sub][aria-expanded="true"]' ), function ( b ) { b.setAttribute( 'aria-expanded', 'false' ); } );
 		} );
+		/* Shop Sub-Navbar active category highlight */
+		var shopSubnav = hdr.querySelector( '[data-shop-subnav]' );
+		if ( shopSubnav && window.location.pathname.indexOf( 'shop.html' ) >= 0 ) {
+			var curCat = new URLSearchParams( window.location.search ).get( 'cat' ) || 'all';
+			Array.prototype.forEach.call( shopSubnav.querySelectorAll( '[data-sub-cat]' ), function ( a ) {
+				a.classList.toggle( 'is-active', a.getAttribute( 'data-sub-cat' ) === curCat );
+			} );
+		}
 		/* The phone menu. */
 		function setMenu( open ) {
 			if ( open ) {
