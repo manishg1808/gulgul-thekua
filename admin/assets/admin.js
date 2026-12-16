@@ -549,7 +549,7 @@
   function render(name, skipHash) {
     activeView = name || activeView;
     if (!skipHash && window.location.hash !== '#' + activeView) {
-      try { history.replaceState(null, '', '#' + activeView); } catch (_) {}
+      try { history.replaceState(null, '', window.location.pathname + '#' + activeView); } catch (_) {}
     }
     document.querySelectorAll('[data-view]').forEach(function (b) { b.classList.toggle('is-active', b.dataset.view === activeView); });
     if (activeView === 'dashboard') content.innerHTML = dashboard();
