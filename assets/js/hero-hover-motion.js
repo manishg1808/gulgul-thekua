@@ -31,8 +31,8 @@
     'const float CAM_H = 1.0;',
     'const float TANH  = 0.45;',
     'const float FOG_K = 0.048;',
-    'const float PULSE_SPEED = 1.35;',
-    'const float PULSE_K = 16.0;',
+    'const float PULSE_SPEED = 0.92;',
+    'const float PULSE_K = 24.0;',
     'const float PULSE_W = 0.20;',
     'float sq(float x) { return x * x; }',
     'float hash12(vec2 p) {',
@@ -65,7 +65,8 @@
     '      vec2 nb = cell + vec2(float(i), float(j));',
     '      float h1 = hash12(nb * 13.7);',
     '      float h2 = hash12(nb * 47.3 + 9.1);',
-    '      float phase = fract(t * 0.38 + h1);',
+    '      if (h2 > 0.32) continue;',
+    '      float phase = fract(t * 0.23 + h1);',
     '      vec2 center = vec2(h1 - 0.5, h2 - 0.5) * 0.65;',
     '      vec2 d = (local - vec2(float(i), float(j))) - center;',
     '      float r = length(d);',
@@ -89,9 +90,9 @@
     '    vec2 dir = v / max(r, 1e-5);',
     '    float rad = age * PULSE_SPEED;',
     '    float band = exp(-sq((r - rad) / PULSE_W));',
-    '    float amp = exp(-age * 0.95) / (1.0 + rad * 1.15);',
+    '    float amp = smoothstep(0.0, 0.08, age) * exp(-age * 1.65) / (1.0 + rad * 1.15);',
     '    acc.xy += dir * sin(PULSE_K * (r - rad)) * band * amp;',
-    '    float disc = 1.0 - smoothstep(rad * 0.72, rad * 1.15, r);',
+    '    float disc = 1.0 - smoothstep(rad * 0.72, rad * 1.15 + 0.001, r);',
     '    acc.z = max(acc.z, disc * exp(-age * 0.9));',
     '  }',
     '  return acc;',
@@ -129,9 +130,9 @@
     '    float puddle = smoothstep(lo, lo + 0.075, pn);',
     '    puddle *= 1.0 / (1.0 + sq(fp * uPScale * 1.6));',
     '    vec3 pulse = pulseInfo(P);',
-    '    float wet = clamp(puddle + pulse.z * 0.32 * uEngaged, 0.0, 1.0);',
-    '    vec2 ambRip = ambientRipples(P, uTime) * puddle * 0.95;',
-    '    vec2 g = ambRip + pulse.xy * (3.2 * uPulseAmp * uEngaged);',
+    '    float wet = clamp(puddle + pulse.z * 0.32, 0.0, 1.0);',
+    '    vec2 ambRip = ambientRipples(P, uTime) * puddle * 0.19 / (1.0 + sq(fp * 32.0));',
+    '    vec2 g = ambRip + pulse.xy * (0.48 * uPulseAmp);',
     '    vec3 N = normalize(vec3(-g.x, 1.0, -g.y));',
     '    float grainFade = 1.0 / (1.0 + sq(fp * 24.0));',
     '    float grain = fbm3(P * 24.0);',
@@ -147,10 +148,10 @@
     '    // Specular highlight along ripple slopes',
     '    float slope = length(g);',
     '    col += mix(uAccent, vec3(1.0, 0.92, 0.72), 0.5) * smoothstep(0.08, 0.65, slope) * (0.35 + 0.65 * wet) * 0.55;',
-    '    if (uEngaged > 0.5 && uGlow > 0.0) {',
+    '    if (uEngaged > 0.001 && uGlow > 0.0) {',
     '      float rr = length(P - uCursor);',
     '      float pool = exp(-sq(rr / max(uReach, 1e-3)));',
-    '      col += uAccent * pool * uGlow * (0.16 + 0.84 * wet);',
+    '      col += uAccent * pool * uEngaged * uGlow * (0.16 + 0.84 * wet);',
     '    }',
     '    vec3 far = env(normalize(vec3(rd.x, 0.014, rd.z)));',
     '    col = mix(col, far, 1.0 - exp(-t * FOG_K));',
@@ -246,7 +247,7 @@
     var CAM_H = 1.0, TANH = 0.45;
     var aimX = 0, aimZ = 0, curX = 0, curZ = 0, engaged = false;
     var pulses = new Float32Array(MAX_PULSES * 4);
-    var pulseHead = 0, lastEmitX = 0, lastEmitZ = 0, hasEmitted = false;
+    var pulseHead = 0, lastEmitX = 0, lastEmitZ = 0, lastPulse = -1, hover = 0;
     var clock = 0, last = 0;
 
     function project(nx, ny) {
@@ -268,14 +269,21 @@
       pulses[o + 3] = 1;
       pulseHead = (pulseHead + 1) % MAX_PULSES;
       lastEmitX = x; lastEmitZ = z;
-      hasEmitted = true;
+      lastPulse = clock;
     }
 
+    function leave() { engaged = false; }
+    window.addEventListener('blur', leave);
+    document.addEventListener('pointerleave', leave);
+    window.addEventListener('pointercancel', leave);
+    window.addEventListener('pointerup', function (e) {
+      if (e.pointerType === 'touch') leave();
+    });
     window.addEventListener('pointermove', function (e) {
       if (!opts.isActive()) return;
       var r = host.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) return;
-      if (e.clientY < r.top || e.clientY > r.bottom) return;
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return leave();
       var nx = (2 * (e.clientX - r.left) - r.width) / r.height;
       var ny = (r.height - 2 * (e.clientY - r.top)) / r.height;
       var hit = project(nx, ny);
@@ -296,20 +304,24 @@
     function frame(now) {
       requestAnimationFrame(frame);
       if (!inView || document.hidden || !opts.isActive()) {
+        leave();
+        hover = 0;
+        pulses.fill(0);
         last = now;
         return;
       }
       var dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
-      clock += dt * 1.2;
+      clock += dt;
+      hover += ((engaged ? 1 : 0) - hover) * (1 - Math.exp(-8 * dt));
 
       var k = 1 - Math.exp(-CHASE * dt);
       curX += (aimX - curX) * k;
       curZ += (aimZ - curZ) * k;
 
       if (engaged) {
-        var dx = curX - lastEmitX, dz = curZ - lastEmitY_or_Z(lastEmitZ);
-        if (!hasEmitted || dx * dx + dz * dz > EMIT_DIST * EMIT_DIST) {
+        var dx = curX - lastEmitX, dz = curZ - lastEmitZ;
+        if (clock - lastPulse >= 0.09 && dx * dx + dz * dz > EMIT_DIST * EMIT_DIST) {
           emitPulse(curX, curZ);
         }
       }
@@ -334,12 +346,12 @@
       gl.uniform1f(u.reach, 0.65);
       gl.uniform1f(u.glow, 0.28);
       gl.uniform1f(u.pulseAmp, 1.45);
-      gl.uniform1f(u.engaged, engaged ? 1 : 0);
+      gl.uniform1f(u.engaged, hover);
       gl.uniform4fv(u.pulses, pulses);
       gl.uniform1f(u.now, clock);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    function lastEmitY_or_Z(z) { return z; }
+
     requestAnimationFrame(frame);
   }
 

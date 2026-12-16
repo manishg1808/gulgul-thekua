@@ -273,6 +273,17 @@ html.ttc-loaded .ttc-hdr { opacity: 1; transition: opacity 0.8s ease 0.2s; }
 .ttc-home .ttc-hdr__sub a:hover, .ttc-home .ttc-hdr__sub a:focus-visible { background: var(--ttc-cream); }
 /* Tools: account, cart with its count, and on phones the burger. */
 .ttc-hdr__tools { display: flex; align-items: center; gap: 6px; justify-self: end; }
+.ttc-gooey-search { position: relative; display: flex; align-items: center; width: 44px; height: 44px; transition: width .42s cubic-bezier(.22,1,.36,1); }
+.ttc-gooey-search.is-open { width: min(230px, 34vw); }
+.ttc-gooey-search::before { content: ""; position: absolute; inset: 5px 0 5px 0; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); border-radius: 24px; opacity: 0; transform: scaleX(.35); transform-origin: right; transition: opacity .2s, transform .42s cubic-bezier(.22,1,.36,1); }
+.ttc-gooey-search.is-open::before { opacity: 1; transform: scaleX(1); }
+.ttc-gooey-search__toggle { position: relative; z-index: 1; display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.ttc-gooey-search__toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; transition: transform .35s cubic-bezier(.22,1,.36,1); }
+.ttc-gooey-search.is-open .ttc-gooey-search__toggle svg { transform: rotate(-12deg) scale(.92); }
+.ttc-gooey-search__input { position: relative; z-index: 1; min-width: 0; width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; opacity: 0; font: 500 .78rem/1 var(--ttc-body); letter-spacing: .03em; transition: width .35s ease, opacity .2s ease .1s, padding .35s ease; }
+.ttc-gooey-search.is-open .ttc-gooey-search__input { width: 100%; padding: 0 14px 0 2px; opacity: 1; }
+.ttc-gooey-search__input::placeholder { color: currentColor; opacity: .58; }
+@media (max-width: 640px) { .ttc-gooey-search.is-open { width: min(190px, 55vw); } }
 .ttc-home .ttc-hdr__icon { position: relative; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 2px; background: none; box-shadow: none; color: inherit; cursor: pointer; transition: color 0.25s ease, background-color 0.25s ease; }
 .ttc-home .ttc-hdr__icon:hover, .ttc-home .ttc-hdr__icon:focus-visible { color: var(--ttc-gold); background: rgba(var(--ttc-gold-rgb), 0.08); box-shadow: none; }
 .ttc-hdr.is-paper .ttc-hdr__icon:hover, .ttc-hdr.is-paper .ttc-hdr__icon:focus-visible { color: var(--ttc-clay-text); }

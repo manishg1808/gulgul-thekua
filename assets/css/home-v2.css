@@ -80,6 +80,7 @@
   pointer-events: none;
   mix-blend-mode: normal;
 }
+.ttc-hero__title .ttc-heading-char { display: inline-block; will-change: transform, opacity; }
 
 .ttc-story[data-chapter-active="hero"] .ttc-hero-shader {
   opacity: 0.90;
@@ -4698,6 +4699,7 @@ main#main.ttc-home {
 
 /* Cursor-hover WebGL ripple & golden glow shaders for Hero & Footer */
 .ttc-hero-shader {
+  filter: brightness(0.82);
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -7262,6 +7264,19 @@ main#main.ttc-home {
   max-width: 1280px;
   margin: 0 auto;
 }
+.ttc-pd__crumbs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
+  color: #8a6b58;
+  font: 600 0.74rem/1.2 var(--ttc-body, 'Plus Jakarta Sans', sans-serif);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ttc-pd__crumbs a { color: #9a4b22; text-decoration: none; transition: color .2s ease; }
+.ttc-pd__crumbs a:hover, .ttc-pd__crumbs a:focus-visible { color: #57230f; text-decoration: underline; text-underline-offset: 4px; }
+.ttc-pd__crumbs span:first-of-type { color: #c79a72; font-size: 0.9rem; }
 .ttc-shop__head {
   display: flex;
   flex-wrap: wrap;

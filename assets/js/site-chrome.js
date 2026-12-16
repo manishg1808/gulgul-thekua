@@ -192,6 +192,16 @@
 	}() );
 
 	/* The site header pins (Elementor); anything sticky below it needs its real height. */
+	document.querySelectorAll('[data-gooey-search]').forEach(function (form) {
+		var toggle = form.querySelector('[data-search-toggle]'), input = form.querySelector('[data-search-input]');
+		function setOpen(open) { form.classList.toggle('is-open', open); toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); toggle.setAttribute('aria-label', open ? 'Close search' : 'Open search'); if (open) window.setTimeout(function () { input.focus(); }, 180); }
+		toggle.addEventListener('click', function () { if (form.classList.contains('is-open') && !input.value.trim()) setOpen(false); else setOpen(true); });
+		var searchDebounce = 0;
+		input.addEventListener('input', function () { window.clearTimeout(searchDebounce); searchDebounce = window.setTimeout(function () { form.classList.toggle('has-value', !!input.value.trim()); }, 180); });
+		input.addEventListener('keydown', function (e) { if (e.key === 'Escape') { input.value = ''; form.classList.remove('has-value'); setOpen(false); toggle.focus(); } });
+		form.addEventListener('submit', function (e) { if (!input.value.trim()) { e.preventDefault(); setOpen(false); } });
+		document.addEventListener('click', function (e) { if (!form.contains(e.target) && !input.value.trim()) setOpen(false); });
+	});
 	function headerHeight() {
 		var h = document.querySelector( '[data-ttc-header] .ttc-hdr__bar' ) || document.querySelector( '.elementor-location-header' );
 		root.style.setProperty( '--ttc-header-h', ( h ? Math.round( h.getBoundingClientRect().height ) : 0 ) + 'px' );
