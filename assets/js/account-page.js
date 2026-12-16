@@ -77,14 +77,14 @@
                       '<label>Mobile Number<input type="tel" name="phone" required placeholder="+91 98765 43210"></label>' +
                       '<label>Email Address<input type="email" name="email" required placeholder="you@example.com"></label>' +
                     '</div>' +
-                    '<label>Password<div class="ttc-auth__pw"><input type="password" name="password" required minlength="4" placeholder="Create password"><button type="button" data-acc-pw aria-label="Show password"><i class="ri-eye-line" aria-hidden="true"></i></button></div></label>' +
-                    '<label>Confirm Password<div class="ttc-auth__pw"><input type="password" name="confirm" required minlength="4" placeholder="Re-enter password"><button type="button" data-acc-pw aria-label="Show password"><i class="ri-eye-line" aria-hidden="true"></i></button></div></label>' +
+                    '<label>Password<div class="ttc-auth__pw"><input type="password" name="password" required minlength="4" placeholder="Create password"><button type="button" data-acc-pw>&#128065;</button></div></label>' +
+                    '<label>Confirm Password<div class="ttc-auth__pw"><input type="password" name="confirm" required minlength="4" placeholder="Re-enter password"><button type="button" data-acc-pw>&#128065;</button></div></label>' +
                     '<button type="submit" class="ttc-msp__btn">REGISTER &amp; CONTINUE &rarr;</button>' +
                   '</form>' +
                   '<p class="ttc-auth__switch">Already registered? <button type="button" data-acc-tab="login">Sign In</button></p>'
                 : '<form class="ttc-auth__form" data-acc-form="login">' +
                     '<label>Email or Mobile Number<input type="text" name="contact" required placeholder="you@example.com or +91 98765 43210"></label>' +
-                    '<label>Password<div class="ttc-auth__pw"><input type="password" name="password" required placeholder="Enter password"><button type="button" data-acc-pw aria-label="Show password"><i class="ri-eye-line" aria-hidden="true"></i></button></div></label>' +
+                    '<label>Password<div class="ttc-auth__pw"><input type="password" name="password" required placeholder="Enter password"><button type="button" data-acc-pw>&#128065;</button></div></label>' +
                     '<button type="submit" class="ttc-msp__btn">SIGN IN &rarr;</button>' +
                   '</form>' +
                   '<p class="ttc-auth__switch">New here? <button type="button" data-acc-tab="register">Create an Account</button></p>'
@@ -168,12 +168,7 @@
       var pw = e.target.closest('[data-acc-pw]');
       if (pw) {
         var inp = pw.parentElement && pw.parentElement.querySelector('input');
-        var ic = pw.querySelector('i');
-        if (inp) {
-          var show = inp.type === 'password';
-          inp.type = show ? 'text' : 'password';
-          if (ic) ic.className = show ? 'ri-eye-off-line' : 'ri-eye-line';
-        }
+        if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
         return;
       }
 

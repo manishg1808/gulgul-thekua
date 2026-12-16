@@ -196,14 +196,14 @@
                   '<label>Mobile Number<input type="tel" name="phone" required placeholder="+91 98765 43210"></label>' +
                   '<label>Email Address<input type="email" name="email" required placeholder="you@example.com"></label>' +
                 '</div>' +
-                '<label>Password<div class="ttc-auth__pw"><input type="password" name="password" required minlength="4" placeholder="Create password"><button type="button" data-pw-toggle aria-label="Show password"><i class="ri-eye-line" aria-hidden="true"></i></button></div></label>' +
-                '<label>Confirm Password<div class="ttc-auth__pw"><input type="password" name="confirm" required minlength="4" placeholder="Re-enter password"><button type="button" data-pw-toggle aria-label="Show password"><i class="ri-eye-line" aria-hidden="true"></i></button></div></label>' +
+                '<label>Password<div class="ttc-auth__pw"><input type="password" name="password" required minlength="4" placeholder="Create password"><button type="button" data-pw-toggle aria-label="Show password">&#128065;</button></div></label>' +
+                '<label>Confirm Password<div class="ttc-auth__pw"><input type="password" name="confirm" required minlength="4" placeholder="Re-enter password"><button type="button" data-pw-toggle aria-label="Show password">&#128065;</button></div></label>' +
                 '<button type="submit" class="ttc-msp__btn">CREATE ACCOUNT &rarr;</button>' +
               '</form>' +
               '<p class="ttc-auth__switch">Already have an account? <button type="button" data-auth-tab="login">Sign In here</button></p>'
             : '<form class="ttc-auth__form" data-auth-form data-auth-mode="login">' +
                 '<label>Email or Mobile Number<input type="text" name="contact" required placeholder="you@example.com or +91 98765 43210"></label>' +
-                '<label>Password<div class="ttc-auth__pw"><input type="password" name="password" required placeholder="Enter your password"><button type="button" data-pw-toggle aria-label="Show password"><i class="ri-eye-line" aria-hidden="true"></i></button></div></label>' +
+                '<label>Password<div class="ttc-auth__pw"><input type="password" name="password" required placeholder="Enter your password"><button type="button" data-pw-toggle aria-label="Show password">&#128065;</button></div></label>' +
                 '<button type="submit" class="ttc-msp__btn">SIGN IN &rarr;</button>' +
               '</form>' +
               '<p class="ttc-auth__switch">New to Gulgul Thekua? <button type="button" data-auth-tab="register">Register Free</button></p>'
@@ -362,12 +362,7 @@
       var pwBtn = e.target.closest('[data-pw-toggle]');
       if (pwBtn) {
         var pwInp = pwBtn.parentElement && pwBtn.parentElement.querySelector('input');
-        var ic = pwBtn.querySelector('i');
-        if (pwInp) {
-          var show = pwInp.type === 'password';
-          pwInp.type = show ? 'text' : 'password';
-          if (ic) ic.className = show ? 'ri-eye-off-line' : 'ri-eye-line';
-        }
+        if (pwInp) pwInp.type = pwInp.type === 'password' ? 'text' : 'password';
         return;
       }
       if (e.target.closest('[data-open-wish]')) {
