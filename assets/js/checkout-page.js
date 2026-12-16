@@ -222,7 +222,19 @@
       var oid = 'GUL-' + Math.floor(100000 + Math.random() * 900000);
       var itemLines = items.map(function (it) { return it.name + ' x' + (it.qty || 1); }).join(', ');
       var orders = load('gulgul_orders_v1', []);
-      orders.unshift({ id: oid, date: new Date().toLocaleDateString('en-IN'), items: itemLines, total: t.grand, payment: payMethod, status: 'Confirmed' });
+      var activeUser = load('gulgul_user_v1', null);
+      orders.unshift({
+        id: oid,
+        customer: addr.name || (activeUser && activeUser.name) || 'Customer',
+        phone: addr.phone || (activeUser && activeUser.phone) || '',
+        email: addr.email || (activeUser && activeUser.email) || '',
+        address: [addr.house, addr.area, addr.city, addr.state].filter(Boolean).join(', ') + (addr.pincode ? ' - ' + addr.pincode : ''),
+        date: new Date().toLocaleDateString('en-IN'),
+        items: itemLines,
+        total: t.grand,
+        payment: payMethod,
+        status: 'Confirmed'
+      });
       save('gulgul_orders_v1', orders.slice(0, 20));
 
       root.innerHTML =

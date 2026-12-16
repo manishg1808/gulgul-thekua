@@ -127,9 +127,40 @@
     { slug: 'combo-pack', label: 'Combo Packs' }
   ];
 
+  function mergeAdminCatalog() {
+    try {
+      var saved = JSON.parse(localStorage.getItem('gulgul_admin_data_v1') || 'null');
+      if (!saved || !Array.isArray(saved.products)) return;
+      saved.products.forEach(function (ap) {
+        if (!ap.name || ap.status === 'Draft') return;
+        var pn = ap.name.trim().toLowerCase();
+        var exists = PRODUCTS.some(function (x) { return x.name.trim().toLowerCase() === pn || x.slug === ap.slug; });
+        if (!exists) {
+          var cs = String(ap.category || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          PRODUCTS.unshift({
+            slug: ap.slug || pn.replace(/[^a-z0-9]+/g, '-'),
+            name: ap.name,
+            cat: ap.category || 'Atta Thekua',
+            catSlug: cs || 'atta-thekua',
+            badge: ap.badge || 'NEW',
+            img: String(ap.image || '').replace(/^\.\.\//, ''),
+            price: Number(ap.price || 299),
+            mrp: Number(ap.mrp || ap.price || 349),
+            rating: Number(ap.rating || 5.0),
+            available: Number(ap.stock || 20),
+            sold: 10,
+            pct: 40
+          });
+        }
+      });
+    } catch (_) {}
+  }
+
   function init() {
     var root = document.querySelector('[data-shop-root]');
     if (!root) return;
+
+    mergeAdminCatalog();
 
     var params = new URLSearchParams(window.location.search);
     var activeCat = params.get('cat') || 'all';

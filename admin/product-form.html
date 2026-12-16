@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Add / Edit Product | Gulgul Thekua Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/vendor/remixicon/remixicon.css">
+  <link rel="stylesheet" href="assets/admin.css?v=20261217i"><link rel="stylesheet" href="assets/admin-enhance.css?v=20261217i">
+</head>
+<body>
+  <div class="admin-app">
+    <aside class="admin-sidebar" data-sidebar>
+      <a class="admin-brand" href="../index.html"><img src="../assets/img/gulgul-logo.png" alt="Gulgul Thekua"><span>Admin Studio</span></a>
+      <nav aria-label="Admin navigation">
+        <a class="admin-nav__item" href="index.html#dashboard"><i class="ri-dashboard-line"></i><span>Dashboard</span></a>
+        <a class="admin-nav__item is-active" href="index.html#products"><i class="ri-shopping-bag-3-line"></i><span>Products</span></a>
+        <a class="admin-nav__item" href="index.html#orders"><i class="ri-file-list-3-line"></i><span>Orders</span></a>
+        <a class="admin-nav__item" href="index.html#batches"><i class="ri-fire-line"></i><span>Kitchen Batches</span></a>
+        <a class="admin-nav__item" href="index.html#reviews"><i class="ri-star-smile-line"></i><span>Reviews</span></a>
+        <a class="admin-nav__item" href="index.html#customers"><i class="ri-group-line"></i><span>Customers</span></a>
+        <a class="admin-nav__item" href="index.html#categories"><i class="ri-price-tag-3-line"></i><span>Categories</span></a>
+        <a class="admin-nav__item" href="index.html#settings"><i class="ri-settings-4-line"></i><span>Settings</span></a>
+      </nav>
+      <div class="admin-sidebar__foot"><span class="status-dot"></span> Product Studio<br><small>SEO + Catalogue Sync</small></div>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <button class="admin-menu" data-menu aria-label="Open menu"><i class="ri-menu-line"></i></button>
+        <div><span class="admin-kicker">GULGUL THEKUA / PRODUCT EDITOR</span><h1 data-pf-title>Add New Product</h1></div>
+        <div class="admin-topbar__actions">
+          <a href="index.html#products" class="secondary-btn"><i class="ri-arrow-left-line"></i> Back to Products</a>
+          <a href="../shop.html" class="view-store"><i class="ri-store-2-line"></i> Shop</a>
+        </div>
+      </header>
+      <div class="admin-content" data-pf-root></div>
+    </main>
+  </div>
+  <div class="admin-toast" data-toast role="status"></div>
+  <script src="assets/admin-data.js?v=20261217i"></script>
+  <script src="assets/product-form.js?v=20261217i"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Dashboard | Gulgul Thekua</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/vendor/remixicon/remixicon.css">
+  <link rel="stylesheet" href="assets/admin.css?v=20261217m"><link rel="stylesheet" href="assets/admin-enhance.css?v=20261217m">
+</head>
+<body>
+  <div class="admin-app">
+    <aside class="admin-sidebar" data-sidebar>
+      <a class="admin-brand" href="../index.html"><img src="../assets/img/gulgul-logo.png" alt="Gulgul Thekua"><span>Admin Studio</span></a>
+      <nav aria-label="Admin navigation">
+        <button class="admin-nav__item is-active" data-view="dashboard"><i class="ri-dashboard-line"></i><span>Dashboard</span></button>
+        <button class="admin-nav__item" data-view="products"><i class="ri-shopping-bag-3-line"></i><span>Products</span><em class="nav-pill" data-badge-low hidden>0</em></button>
+        <button class="admin-nav__item" data-view="orders"><i class="ri-file-list-3-line"></i><span>Orders</span><em class="nav-pill" data-badge-orders hidden>0</em></button>
+        <button class="admin-nav__item" data-view="batches"><i class="ri-fire-line"></i><span>Kitchen Batches</span></button>
+        <button class="admin-nav__item" data-view="reviews"><i class="ri-star-smile-line"></i><span>Reviews</span><em class="nav-pill" data-badge-reviews hidden>0</em></button>
+        <button class="admin-nav__item" data-view="customers"><i class="ri-group-line"></i><span>Customers</span></button>
+        <button class="admin-nav__item" data-view="categories"><i class="ri-price-tag-3-line"></i><span>Categories</span></button>
+        <button class="admin-nav__item" data-view="content"><i class="ri-edit-box-line"></i><span>Content</span></button>
+        <button class="admin-nav__item" data-view="analytics"><i class="ri-bar-chart-grouped-line"></i><span>Analytics</span></button>
+        <button class="admin-nav__item" data-view="settings"><i class="ri-settings-4-line"></i><span>Settings</span></button>
+      </nav>
+      <div class="admin-sidebar__foot"><span class="status-dot"></span> Live Store Sync<br><small>LocalStorage + Storefront</small></div>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <button class="admin-menu" data-menu aria-label="Open menu"><i class="ri-menu-line"></i></button>
+        <div><span class="admin-kicker">GULGUL THEKUA / ADMIN</span><h1 data-page-title>Good morning, team.</h1></div>
+        <div class="admin-topbar__actions">
+          <div class="admin-qsearch"><i class="ri-search-line"></i><input type="search" placeholder="Quick find (orders, products...)" data-global-search></div>
+          <div class="admin-notify-wrap">
+            <button class="admin-notify" data-action="notifications" aria-label="Notifications"><i class="ri-notification-3-line"></i><span class="notify-badge" data-notify-count>0</span></button>
+            <div class="admin-notify-pop" data-notify-pop hidden></div>
+          </div>
+          <a href="../shop.html" class="view-store"><i class="ri-store-2-line"></i> Shop</a>
+          <a href="../index.html" class="view-store">View store ↗</a>
+          <button class="admin-avatar" data-view-link="settings" aria-label="Admin profile">GT</button>
+        </div>
+      </header>
+      <div class="admin-content" data-content></div>
+    </main>
+  </div>
+  <div class="admin-modal-wrap" data-modal-wrap hidden></div>
+  <div class="admin-toast" data-toast role="status"></div>
+  <script src="assets/admin-data.js?v=20261217m"></script>
+  <script src="assets/admin.js?v=20261217m"></script>
+  <script src="assets/admin-enhance.js?v=20261217m"></script>
+</body>
+</html>

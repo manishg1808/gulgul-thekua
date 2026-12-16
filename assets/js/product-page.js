@@ -143,13 +143,67 @@
     return params.get('slug') || 'sooji-coconut-thekua';
   }
 
+  function mergedProducts() {
+    var list = PRODUCTS.slice();
+    try {
+      var saved = JSON.parse(localStorage.getItem('gulgul_admin_data_v1') || 'null');
+      if (saved && Array.isArray(saved.products)) {
+        saved.products.forEach(function (ap) {
+          if (!ap.slug && !ap.name) return;
+          var slug = ap.slug || String(ap.name).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          var imgs = (ap.images && ap.images.length ? ap.images : [ap.image]).map(function (u) { return String(u || '').replace(/^\.\.\//, ''); }).filter(Boolean);
+          var vars = (ap.variants && ap.variants.length) ? ap.variants : [{ label: ap.weight || '400g Jar', price: Number(ap.price || 299), mrp: Number(ap.mrp || ap.price || 349) }];
+          var converted = {
+            slug: slug,
+            name: ap.name,
+            cat: ap.category || 'Atta Thekua',
+            badge: ap.badge || 'FRESH',
+            rating: ap.rating || '5.0',
+            reviews: Number(ap.reviews || 18),
+            stock: Number(ap.stock || 20),
+            images: imgs.length ? imgs : ['assest/Gur Thekua Images/Gur Thekua Images/Gur Thekua - 400GM - Jar/01.png'],
+            variants: vars,
+            short: ap.shortDesc || 'Authentic handmade Mithila thekua crafted fresh after every order.',
+            desc: ap.desc || ap.shortDesc || 'Hand-pressed in traditional carved sanjhi moulds by Mithila homemakers.',
+            ingredients: ap.ingredients || 'Whole Wheat Flour, Pure Cow Desi Ghee, Organic Jaggery, Coconut, Cardamom, Fennel.',
+            shipping: ap.shipping || 'Prepared fresh within 24 hours. Free standard shipping across India.',
+            metaTitle: ap.metaTitle || '',
+            metaKeywords: ap.metaKeywords || '',
+            metaDesc: ap.metaDesc || ''
+          };
+          var idx = list.findIndex(function (x) { return x.slug === slug; });
+          if (idx >= 0) list[idx] = converted;
+          else list.unshift(converted);
+        });
+      }
+    } catch (_) {}
+    return list;
+  }
+
+  function applySeoMeta(prod) {
+    document.title = prod.metaTitle ? prod.metaTitle : (prod.name + ' — Gulgul Thekua');
+    if (prod.metaKeywords) {
+      var mk = document.querySelector('meta[name="keywords"]') || document.createElement('meta');
+      mk.name = 'keywords';
+      mk.content = prod.metaKeywords;
+      document.head.appendChild(mk);
+    }
+    if (prod.metaDesc) {
+      var md = document.querySelector('meta[name="description"]') || document.createElement('meta');
+      md.name = 'description';
+      md.content = prod.metaDesc;
+      document.head.appendChild(md);
+    }
+  }
+
   function init() {
     var root = document.querySelector('[data-pd-root]');
     if (!root) return;
 
+    var allProds = mergedProducts();
     var slug = getSlug();
-    var prod = PRODUCTS.find(function (p) { return p.slug === slug; }) || PRODUCTS[0];
-    document.title = prod.name + ' — Gulgul Thekua';
+    var prod = allProds.find(function (p) { return p.slug === slug; }) || allProds[0];
+    applySeoMeta(prod);
 
     var selVar = 0;
     var qty = 1;
@@ -157,7 +211,7 @@
     function render() {
       var v = prod.variants[selVar];
       var saveAmt = Math.max(0, v.mrp - v.price);
-      var related = PRODUCTS.filter(function (p) { return p.slug !== prod.slug; }).slice(0, 4);
+      var related = allProds.filter(function (p) { return p.slug !== prod.slug; }).slice(0, 4);
 
       root.innerHTML =
         '<nav class="ttc-pd__crumb" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="index.html#shop">Shop</a> <span>/</span> <b>' + prod.name + '</b></nav>' +

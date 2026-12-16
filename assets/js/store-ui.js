@@ -299,12 +299,14 @@
         var qCard = (qBtn || cardClick).closest('.ttc-msp__card');
         if (!qCard) return;
         var qName = ((qCard.querySelector('.ttc-msp__name') || {}).textContent || '').toLowerCase();
-        var slug = 'sooji-coconut-thekua';
-        if (qName.indexOf('3 flavour') >= 0) slug = '3-flavour-combo-pack';
-        else if (qName.indexOf('sample') >= 0) slug = 'gulgul-sample-pack-3';
-        else if (qName.indexOf('2-flavour') >= 0) slug = 'traditional-2-flavour-combo';
-        else if (qName.indexOf('wheat') >= 0 || qName.indexOf('jaggery') >= 0) slug = 'wheat-jaggery-thekua';
-        else if (qName.indexOf('crunchy') >= 0) slug = 'crunchy-desi-ghee-thekua';
+        var slug = qCard.getAttribute('data-slug') || 'sooji-coconut-thekua';
+        if (!qCard.getAttribute('data-slug')) {
+          if (qName.indexOf('3 flavour') >= 0) slug = '3-flavour-combo-pack';
+          else if (qName.indexOf('sample') >= 0) slug = 'gulgul-sample-pack-3';
+          else if (qName.indexOf('2-flavour') >= 0) slug = 'traditional-2-flavour-combo';
+          else if (qName.indexOf('wheat') >= 0 || qName.indexOf('jaggery') >= 0) slug = 'wheat-jaggery-thekua';
+          else if (qName.indexOf('crunchy') >= 0) slug = 'crunchy-desi-ghee-thekua';
+        }
         window.location.href = 'product.html?slug=' + slug;
         return;
       }
@@ -442,6 +444,24 @@
 
     syncCartBadge();
     syncWishBadges();
+
+    window.ttcSyncHeaderUser = function (activeUser) {
+      var u = activeUser !== undefined ? activeUser : load(USER_KEY, null);
+      document.querySelectorAll('.ttc-hdr__tools a[href="account.html"]').forEach(function (link) {
+        if (u && u.name) {
+          var first = String(u.name).trim().split(/\s+/)[0];
+          var initCh = first.slice(0, 1).toUpperCase();
+          link.classList.add('is-logged-in');
+          link.setAttribute('aria-label', 'My Account (' + u.name + ')');
+          link.innerHTML = '<span class="ttc-hdr__uav">' + initCh + '</span><span class="ttc-hdr__uname">' + first + '</span>';
+        } else {
+          link.classList.remove('is-logged-in');
+          link.setAttribute('aria-label', 'Account');
+          link.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" /></svg>';
+        }
+      });
+    };
+    window.ttcSyncHeaderUser(user);
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closeAll();
