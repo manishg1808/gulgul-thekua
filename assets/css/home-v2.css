@@ -81,6 +81,29 @@
   mix-blend-mode: normal;
 }
 .ttc-hero__title .ttc-heading-char { display: inline-block; will-change: transform, opacity; }
+.ttc-madhubani { max-width: var(--ttc-shell); margin: 0 auto; padding: clamp(36px, 5vw, 68px) var(--ttc-gutter) clamp(42px, 5.5vw, 76px); background: #f4e6cf; color: #2b1810; overflow: hidden; }
+.ttc-madhubani__heading { max-width: 760px; margin: 0 auto clamp(20px, 3vw, 36px); text-align: center; }
+.ttc-madhubani__heading h2 { margin: 10px 0 0; font: 600 clamp(2.3rem, 5vw, 4.5rem)/1.02 var(--ttc-display); color: #542514; }
+.ttc-madhubani__heading h2 em { color: #a44f25; font-style: italic; }
+.ttc-madhubani__grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr); gap: clamp(28px, 6vw, 86px); align-items: center; }
+.ttc-madhubani__art { overflow: hidden; border: 1px solid rgba(119, 62, 28, .28); box-shadow: 14px 16px 0 rgba(145, 77, 32, .13); background: #ead5b7; }
+.ttc-madhubani__art img { display: block; width: 100%; aspect-ratio: 3.35 / 1; object-fit: cover; transition: transform .8s cubic-bezier(.22,1,.36,1); }
+.ttc-madhubani__art:hover img { transform: scale(1.035); }
+.ttc-madhubani__copy { max-width: 410px; }
+.ttc-madhubani__copy h2 { margin: 10px 0 18px; font: 600 clamp(2rem, 4vw, 3.4rem)/1.04 var(--ttc-display); color: #542514; }
+.ttc-madhubani__copy h2 em { color: #a44f25; font-style: italic; }
+.ttc-madhubani__copy p:not(.ttc-eyebrow) { margin: 0 0 18px; color: #79533d; font: 400 .94rem/1.6 var(--ttc-body); }
+.signature-experience { background:#08090b; color:#f5f3ee; overflow:hidden; }
+.signature-pin-stage { position:relative; height:100vh; min-height:620px; overflow:hidden; isolation:isolate; background:#08090b; }
+.depth-grid { position:absolute; inset:35% -15% -35%; opacity:.35; background-image:linear-gradient(rgba(197,164,109,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(197,164,109,.06) 1px,transparent 1px); background-size:72px 72px; transform:perspective(900px) rotateX(60deg) translateY(-10%) scale(1); transform-origin:center top; }
+.depth-glow { position:absolute; inset:0; background:radial-gradient(circle at 50% 43%,rgba(197,164,109,.22),transparent 30%),radial-gradient(circle at 50% 50%,transparent 35%,rgba(0,0,0,.8) 100%); }
+.signature-top { position:absolute; z-index:4; top:clamp(24px,5vw,60px); left:clamp(22px,6vw,90px); right:clamp(22px,6vw,90px); display:flex; justify-content:space-between; align-items:center; color:#999; font:11px/1 monospace; letter-spacing:.14em; }
+.signature-top i { width:160px; height:2px; background:rgba(197,164,109,.2); overflow:hidden; }.sig-progress-fill{display:block;height:100%;background:#c5a46d;transform:scaleX(0);transform-origin:left;}
+.signature-words .sig-word { position:absolute; z-index:1; font:700 clamp(3.5rem,11vw,10rem)/.8 var(--ttc-accent); letter-spacing:.04em; color:transparent; -webkit-text-stroke:1px rgba(245,243,238,.14); white-space:nowrap; }.sig-tr,.sig-br{-webkit-text-stroke-color:rgba(197,164,109,.28)!important}.sig-tl{top:20%;left:3%}.sig-tr{top:27%;right:2%}.sig-bl{bottom:17%;left:5%}.sig-br{bottom:10%;right:1%}
+.signature-emblem { position:absolute; z-index:2; left:50%; top:47%; width:min(52vw,560px); transform:translate(-50%,-50%); }.signature-frame{position:relative;aspect-ratio:1.8/1;border:1px solid rgba(197,164,109,.7);box-shadow:0 0 50px rgba(197,164,109,.2),inset 0 0 35px rgba(197,164,109,.08);background:rgba(8,9,11,.72);display:grid;place-items:center;overflow:hidden}.signature-frame:before,.signature-frame:after{content:"";position:absolute;border:1px solid rgba(197,164,109,.48);transform:rotate(45deg)}.signature-frame:before{width:62%;height:62%}.signature-frame:after{width:38%;height:38%;border-color:rgba(245,243,238,.5)}.signature-ring{position:absolute;border:1px solid #c5a46d;border-radius:50%}.signature-ring-one{width:52%;height:78%;transform:rotate(25deg)}.signature-ring-two{width:52%;height:78%;transform:rotate(-25deg);border-color:rgba(245,243,238,.55)}.signature-core{width:12px;height:12px;background:#c5a46d;border-radius:50%;box-shadow:0 0 24px 8px rgba(197,164,109,.55)}.signature-light-sweep{position:absolute;inset:-25%;background:radial-gradient(ellipse,rgba(197,164,109,.35),transparent 62%);opacity:0;pointer-events:none}
+.signature-heading{position:absolute;z-index:3;top:18%;left:50%;transform:translateX(-50%);text-align:center;width:min(90%,760px)}.signature-heading p,.signature-narrative small{color:#c5a46d;font:11px/1 monospace;letter-spacing:.16em;text-transform:uppercase}.signature-heading h2{margin:14px 0;font:600 clamp(2rem,4vw,4rem)/1.02 var(--ttc-display)}.signature-heading em{color:#c5a46d;font-style:italic}.signature-narrative{position:absolute;z-index:4;bottom:8%;left:clamp(22px,6vw,90px);right:clamp(22px,6vw,90px);display:grid;grid-template-columns:1fr 1fr;gap:40px}.sig-phase{max-width:290px}.sig-phase-two{justify-self:end;opacity:0;text-align:right}.sig-phase h3{margin:10px 0 6px;font:500 clamp(1.3rem,2vw,2rem)/1.1 var(--ttc-display)}.sig-phase p{margin:0;color:#999;font:14px/1.5 var(--ttc-body)}
+@media(max-width:767px){.signature-pin-stage{min-height:580px}.signature-words .sig-word{font-size:clamp(2.4rem,13vw,4rem)}.signature-narrative{grid-template-columns:1fr;bottom:7%}.sig-phase-two{justify-self:start;text-align:left}.signature-emblem{width:82vw}.signature-heading{top:20%}}
+@media (max-width: 760px) { .ttc-madhubani { padding-inline: var(--ttc-gutter); } .ttc-madhubani__grid { grid-template-columns: 1fr; } .ttc-madhubani__copy { max-width: 560px; } }
 
 .ttc-story[data-chapter-active="hero"] .ttc-hero-shader {
   opacity: 0.90;
@@ -1265,6 +1288,10 @@ html:not(.ttc-anim) .ttc-spec__lines path {
   color: var(--ttc-cream);
   padding-block: clamp(44px, 6vw, 68px) clamp(32px, 4.5vw, 48px);
 }
+.ttc-range-sec { padding-block: clamp(28px, 4vw, 46px) clamp(28px, 3.5vw, 40px); }
+.ttc-range-sec .ttc-sec__head { margin-bottom: clamp(18px, 2.5vw, 30px); }
+.ttc-range-sec .ttc-sec__head .ttc-h2 { margin-top: 6px; margin-bottom: 10px; }
+.ttc-range-sec .ttc-sec__head .ttc-lede { margin-bottom: 0; }
 
 /* The edge: one gentle sweep across the full width, deep over cream, with a gold hairline riding just above it.
    (SVG data URIs cannot read custom properties: the fill is --ttc-deep and the stroke --ttc-gold, by hand.) */
@@ -1273,11 +1300,16 @@ html:not(.ttc-anim) .ttc-spec__lines path {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(1px - clamp(36px, 6vw, 84px));
-  height: clamp(36px, 6vw, 84px);
+  top: calc(1px - clamp(52px, 8vw, 112px));
+  height: clamp(52px, 8vw, 112px);
   pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath d='M0 80V54C360 12 1080 12 1440 54V80Z' fill='%232e1c14'/%3E%3Cpath d='M0 46C360 4 1080 4 1440 46' fill='none' stroke='%23c99a2e' stroke-width='1.5' vector-effect='non-scaling-stroke' opacity='.85'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  background: linear-gradient(180deg, rgba(201,154,46,.22), transparent 32%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 112' preserveAspectRatio='none'%3E%3Cpath d='M0 112V72C300 -10 1140 -10 1440 72V112Z' fill='%232e1c14'/%3E%3Cpath d='M0 64C300 -18 1140 -18 1440 64' fill='none' stroke='%23c99a2e' stroke-width='1.5' vector-effect='non-scaling-stroke' opacity='.9'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
 }
+.ttc-range-sec .ttc-btn,
+.ttc-range-sec .ttc-pack__add,
+.ttc-range-sec .ttc-pack__notify { border: 1px solid rgba(221, 177, 79, .75); border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), 0 8px 18px rgba(0,0,0,.16); transition: background-color .25s ease, border-color .25s ease, transform .25s ease, box-shadow .25s ease; }
+.ttc-range-sec .ttc-btn:hover,
+.ttc-range-sec .ttc-pack__add:hover { border-color: #f0c96b; transform: translateY(-2px); box-shadow: 0 10px 22px rgba(0,0,0,.24), 0 0 0 3px rgba(201,154,46,.1); }
 
 .ttc-range-sec__head {
   position: relative;
@@ -7463,6 +7495,8 @@ main#main.ttc-home {
 }
 .ttc-acc__badge {
   display: inline-block;
+  align-self: flex-start;
+  width: fit-content;
   padding: 6px 12px;
   border-radius: 999px;
   background: rgba(243, 200, 118, 0.16);
