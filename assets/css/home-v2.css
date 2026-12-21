@@ -348,11 +348,13 @@ html.ttc-loading .ttc-chapter--hero [data-reveal] {
   align-items: center;
   justify-content: center;
   perspective: 1100px;
+  margin-top: clamp(46px, 7.5svh, 86px);
 }
 
 .ttc-hero__visual {
   display: block;
-  width: min(100%, 540px);
+  width: min(100%, 490px);
+  max-height: min(440px, 54svh);
   height: auto;
   object-fit: contain;
   filter: drop-shadow(0 32px 52px rgba(var(--ttc-shadow-rgb), 0.65));
@@ -4650,7 +4652,7 @@ main#main.ttc-home {
   flex-direction: row;
   align-items: flex-start;
   justify-content: center;
-  padding: clamp(78px, 10svh, 114px) 1.5vw 0;
+  padding: clamp(68px, 8.2svh, 96px) 1.5vw 0;
   pointer-events: none;
   user-select: none;
   opacity: 0;
@@ -4673,16 +4675,16 @@ main#main.ttc-home {
   text-transform: uppercase;
   background: linear-gradient(
     180deg,
-    rgba(255, 251, 240, 0.78) 0%,
-    rgba(252, 236, 194, 0.58) 54%,
-    rgba(228, 178, 78, 0.42) 100%
+    rgba(255, 251, 240, 0.84) 0%,
+    rgba(252, 236, 194, 0.68) 54%,
+    rgba(238, 192, 92, 0.56) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
-  color: rgba(255, 246, 224, 0.62);
+  color: rgba(255, 246, 224, 0.68);
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.5px rgba(248, 206, 108, 0.72);
-  filter: drop-shadow(0 6px 18px rgba(28, 10, 2, 0.45)) drop-shadow(0 0 28px rgba(255, 212, 118, 0.22));
+  -webkit-text-stroke: 1.5px rgba(252, 218, 130, 0.78);
+  filter: drop-shadow(0 6px 18px rgba(24, 8, 2, 0.52)) drop-shadow(0 0 28px rgba(255, 212, 118, 0.24));
   white-space: pre;
 }
 

@@ -10,7 +10,6 @@
   var STORE_WISH_KEY = 'gulgul_wish_v1';
 
   var ORDER_STATUSES = ['Pending', 'Processing', 'Packed', 'Shipped', 'Delivered', 'Cancelled'];
-  var BATCH_STAGES = ['Prep & Dough', 'Frying in A2 Ghee', 'Cooling & Sealing', 'Quality Check', 'Ready to Dispatch'];
   var CAT_ICONS = ['ri-plant-line', 'ri-sun-line', 'ri-archive-2-line', 'ri-gift-line', 'ri-award-line', 'ri-luggage-cart-line', 'ri-store-2-line'];
   var CAT_IMG_DEFAULT = '../assest/Gur Thekua Images/Gur Thekua Images/Gur Thekua - 400GM - Jar/01.png';
   var CAT_IMG_PRESETS = [
@@ -47,9 +46,7 @@
     products: { page: 1, perPage: 6 },
     orders: { page: 1, perPage: 5 },
     categories: { page: 1, perPage: 4 },
-    customers: { page: 1, perPage: 5 },
-    batches: { page: 1, perPage: 4 },
-    reviews: { page: 1, perPage: 4 }
+    customers: { page: 1, perPage: 5 }
   };
 
   var data = load();
@@ -240,15 +237,12 @@
   function syncBadges() {
     var low = data.products.filter(function (p) { return p.stock < 10; }).length;
     var pending = allOrders().filter(function (o) { return o.status === 'Pending' || o.status === 'Processing'; }).length;
-    var pendRev = (data.reviews || []).filter(function (r) { return r.status === 'Pending'; }).length;
     var lowEl = document.querySelector('[data-badge-low]');
     var ordEl = document.querySelector('[data-badge-orders]');
-    var revEl = document.querySelector('[data-badge-reviews]');
     var nEl = document.querySelector('[data-notify-count]');
     if (lowEl) { lowEl.textContent = String(low); lowEl.hidden = low === 0; }
     if (ordEl) { ordEl.textContent = String(pending); ordEl.hidden = pending === 0; }
-    if (revEl) { revEl.textContent = String(pendRev); revEl.hidden = pendRev === 0; }
-    if (nEl) { nEl.textContent = String(low + pending + pendRev); nEl.hidden = (low + pending + pendRev) === 0; }
+    if (nEl) { nEl.textContent = String(low + pending); nEl.hidden = (low + pending) === 0; }
   }
 
   function openModal(html) {
@@ -265,7 +259,7 @@
     var lowList = data.products.filter(function (p) { return p.stock < 10; });
     var onlineCust = allCustomers().find(function (c) { return c.isOnline; });
 
-    return '<section class="welcome"><div><span class="admin-kicker">STORE OVERVIEW</span><h2>Fresh batches, <em>beautifully managed.</em></h2><p>Manage inventory, SEO catalogue, live orders, and categories from one place.</p></div><div class="quick-actions"><button class="secondary-btn" data-action="export-orders"><i class="ri-download-2-line"></i> Export Orders</button><button class="secondary-btn" data-view-link="batches"><i class="ri-fire-line"></i> Batches</button><a class="primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px" href="product-form.html"><i class="ri-add-line"></i> Add product</a></div></section>' +
+    return '<section class="welcome"><div><span class="admin-kicker">STORE OVERVIEW</span><h2>Fresh batches, <em>beautifully managed.</em></h2><p>Manage inventory, SEO catalogue, live orders, and categories from one place.</p></div><div class="quick-actions"><button class="secondary-btn" data-action="export-orders"><i class="ri-download-2-line"></i> Export Orders</button><a class="primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px" href="product-form.html"><i class="ri-add-line"></i> Add product</a></div></section>' +
       (onlineCust ? '<div class="live-user-banner"><div><span class="live-tag">ONLINE ON STOREFRONT</span> <b>' + onlineCust.name + '</b> (' + (onlineCust.email || onlineCust.phone) + ') &bull; Cart: <b>' + onlineCust.liveCart.length + '</b> &bull; Wishlist: <b>' + onlineCust.liveWish.length + '</b></div><button type="button" class="mini-btn" data-view-link="customers">View User Data &rarr;</button></div>' : '') +
       '<div class="kpis">' +
         '<article><span>Total order revenue</span><strong>' + money(rev) + '</strong><small class="up">' + orders.length + ' total orders tracked</small></article>' +
@@ -428,45 +422,6 @@
       pagerHtml('orders', pg);
   }
 
-  function batchesView() {
-    title.textContent = 'Kitchen Batches';
-    var pg = paginate(data.batches || [], 'batches');
-    return '<div class="page-head"><div><span class="admin-kicker">PRODUCTION FLOOR</span><h2>Fresh Kitchen Batches</h2><p>Track daily handmade roasting, cooling, and dispatch readiness.</p></div><button class="primary" data-action="add-batch">+ Schedule batch</button></div>' +
-      '<div class="batch-grid">' +
-      pg.items.map(function (b) {
-        var idx = data.batches.indexOf(b);
-        return '<article class="batch-card">' +
-          '<div><span class="admin-kicker">' + b.id + ' &bull; ' + b.eta + '</span><h3>' + b.item + '</h3><p>Output: <b>' + b.qty + '</b> &bull; Lead: ' + b.chef + '</p></div>' +
-          '<div class="card-actions" style="margin:0;align-items:center">' + statusBadge(b.stage === 'Ready to Dispatch' ? 'Published' : 'Processing').replace('Published', b.stage).replace('Processing', b.stage) +
-          (b.stage !== 'Ready to Dispatch' ? '<button class="icon-btn" data-advance-batch="' + idx + '">Next Stage &rarr;</button>' : '') +
-          '<button class="icon-btn danger-button" data-del-batch="' + idx + '"><i class="ri-delete-bin-line"></i></button></div>' +
-        '</article>';
-      }).join('') + '</div>' +
-      pagerHtml('batches', pg);
-  }
-
-  function reviewsView() {
-    title.textContent = 'Customer Reviews';
-    var pg = paginate(data.reviews || [], 'reviews');
-    return '<div class="page-head"><div><span class="admin-kicker">TRUST &amp; FEEDBACK</span><h2>Reviews Moderation (' + (data.reviews || []).length + ')</h2><p>Approve customer reviews and post official kitchen replies.</p></div></div>' +
-      '<div class="review-list">' +
-      pg.items.map(function (r) {
-        var idx = data.reviews.indexOf(r);
-        var stars = '★'.repeat(r.rating || 5) + '☆'.repeat(Math.max(0, 5 - (r.rating || 5)));
-        return '<article class="review-card">' +
-          '<div style="flex:1;min-width:260px"><span class="review-stars">' + stars + '</span> <b>' + r.customer + '</b> <small style="color:var(--muted)">on ' + r.product + '</small>' +
-          '<p>&ldquo;' + r.text + '&rdquo;</p>' +
-          (r.reply ? '<p class="review-reply"><b>Admin Reply:</b> ' + r.reply + '</p>' : '') +
-          '</div>' +
-          '<div class="card-actions" style="margin:0">' + statusBadge(r.status === 'Approved' ? 'Published' : 'Pending').replace('Published', r.status).replace('Pending', r.status) +
-          '<button class="icon-btn" data-toggle-review="' + idx + '">' + (r.status === 'Approved' ? 'Hide' : 'Approve ✓') + '</button>' +
-          '<button class="icon-btn" data-reply-review="' + idx + '"><i class="ri-reply-line"></i> Reply</button>' +
-          '<button class="icon-btn danger-button" data-del-review="' + idx + '"><i class="ri-delete-bin-line"></i></button></div>' +
-        '</article>';
-      }).join('') + '</div>' +
-      pagerHtml('reviews', pg);
-  }
-
   function customersView() {
     title.textContent = 'Customers';
     var allC = allCustomers();
@@ -487,32 +442,6 @@
         return '<tr><td><b>' + c.name + '</b><small>' + c.email + (c.lastLogin ? ' &bull; Last: ' + c.lastLogin : '') + '</small></td><td>' + (c.phone || '—') + '</td><td>' + c.orders + '</td><td>' + money(c.spent) + '</td><td>' + stBadge + '</td><td><button class="mini-btn" data-view-cust="' + idx + '"><i class="ri-user-line"></i> View Data</button></td></tr>';
       }).join('') + '</tbody></table></div></section>' +
       pagerHtml('customers', pg);
-  }
-
-  function contentView() {
-    title.textContent = 'Brand Studio';
-    var ct = data.content || {};
-    return '<div class="page-head"><div><span class="admin-kicker">BRAND STUDIO</span><h2>Storefront Content</h2><p>Update announcement bar messages, hero headline, and active seasonal campaign.</p></div></div>' +
-      '<form class="content-editor panel" data-content-form>' +
-        '<label>Homepage announcement<input name="announcement" value="' + (ct.announcement || '') + '"></label>' +
-        '<label>Hero headline<textarea name="heroHeadline">' + (ct.heroHeadline || '') + '</textarea></label>' +
-        '<label>Seasonal campaign<select name="campaign">' + ['Everyday Mithila', 'Chhath Puja Special', 'Festive Gifting'].map(function (op) { return '<option' + (ct.campaign === op ? ' selected' : '') + '>' + op + '</option>'; }).join('') + '</select></label>' +
-        '<button type="submit" class="primary">Save content</button>' +
-      '</form>';
-  }
-
-  function analyticsView() {
-    title.textContent = 'Analytics';
-    var orders = allOrders();
-    var totalRev = orders.reduce(function (s, o) { return s + Number(o.total || 0); }, 0);
-    var avg = orders.length ? Math.round(totalRev / orders.length) : 0;
-    var catCounts = data.categories.map(function (c) { return { name: c.name, count: data.products.filter(function (p) { return p.category === c.name; }).length }; });
-    var payMap = {};
-    orders.forEach(function (o) { var pm = o.payment || 'Online'; payMap[pm] = (payMap[pm] || 0) + 1; });
-    var payHtml = Object.keys(payMap).map(function (k, idx) { return '<div><b>0' + (idx + 1) + '</b><span>' + k + '</span><strong>' + payMap[k] + ' orders</strong></div>'; }).join('');
-    return '<div class="page-head"><div><span class="admin-kicker">PERFORMANCE</span><h2>Store Analytics</h2><p>Revenue breakdown, order velocity, and payment mix.</p></div></div>' +
-      '<div class="metric-strip"><div><b>' + money(totalRev) + '</b><span>Gross Revenue</span></div><div><b>' + money(avg) + '</b><span>Average Order Value</span></div><div><b>' + (data.batches || []).length + ' Active</b><span>Kitchen Batches</span></div></div>' +
-      '<div class="analytics-grid"><section class="panel chart-panel"><div class="panel-head"><div><span class="admin-kicker">LAST 7 DAYS</span><h3>Orders overview</h3></div><span class="chart-total">' + orders.length + ' orders tracked</span></div><div class="bars">' + [42, 58, 46, 72, 61, 86, 94].map(function (n, i) { return '<i style="height:' + n + '%"><span>' + ['M', 'T', 'W', 'T', 'F', 'S', 'S'][i] + '</span></i>'; }).join('') + '</div></section><section class="panel"><span class="admin-kicker">CATALOGUE &amp; PAYMENTS</span><h3>Category &amp; Payment Mix</h3><div class="rank-list">' + catCounts.map(function (c, i) { return '<div><b>0' + (i + 1) + '</b><span>' + c.name + '</span><strong>' + c.count + ' items</strong></div>'; }).join('') + '</div><div class="rank-list" style="margin-top:18px;border-top:1px solid var(--line);padding-top:12px">' + payHtml + '</div></section></div>';
   }
 
   function settingsView() {
@@ -555,12 +484,8 @@
     if (activeView === 'dashboard') content.innerHTML = dashboard();
     else if (activeView === 'products') content.innerHTML = productsView();
     else if (activeView === 'orders') content.innerHTML = ordersView();
-    else if (activeView === 'batches') content.innerHTML = batchesView();
-    else if (activeView === 'reviews') content.innerHTML = reviewsView();
     else if (activeView === 'customers') content.innerHTML = customersView();
     else if (activeView === 'categories') content.innerHTML = categoriesView();
-    else if (activeView === 'content') content.innerHTML = contentView();
-    else if (activeView === 'analytics') content.innerHTML = analyticsView();
     else if (activeView === 'settings') content.innerHTML = settingsView();
     syncBadges();
   }
@@ -746,32 +671,6 @@
       openModal('<div class="modal-head"><h3>Create Manual / Phone Order</h3><button type="button" class="modal-x" data-close-modal>&times;</button></div><form class="modal-form" data-order-form><label>Customer Name<input name="customer" required placeholder="e.g. Suresh Yadav"></label><label>Items Ordered<input name="items" required placeholder="e.g. Crunchy Desi Ghee 400g x2"></label><div class="modal-row2"><label>Total Amount (₹)<input type="number" name="total" min="1" required value="598"></label><label>Payment Method<select name="payment"><option>UPI</option><option>COD</option><option>Cash</option><option>Card</option></select></label></div><div class="modal-foot"><button type="button" class="secondary-btn" data-close-modal>Cancel</button><button type="submit" class="primary">Create Order</button></div></form>');
       return;
     }
-
-    if (e.target.closest('[data-action="add-batch"]')) {
-      openModal('<div class="modal-head"><h3>Schedule Fresh Kitchen Batch</h3><button type="button" class="modal-x" data-close-modal>&times;</button></div><form class="modal-form" data-batch-form><label>Product / Variety<input name="item" required placeholder="e.g. Sooji Coconut Thekua (400g Jar)"></label><div class="modal-row2"><label>Batch Quantity<input name="qty" required placeholder="e.g. 30 Jars"></label><label>Kitchen Lead<input name="chef" required placeholder="e.g. Sunita Devi"></label></div><label>Expected Completion<input name="eta" required value="Today, 5:00 PM"></label><div class="modal-foot"><button type="button" class="secondary-btn" data-close-modal>Cancel</button><button type="submit" class="primary">Start Batch</button></div></form>');
-      return;
-    }
-
-    var advB = e.target.closest('[data-advance-batch]');
-    if (advB) {
-      var b = data.batches[parseInt(advB.dataset.advanceBatch, 10)];
-      if (b) { b.stage = BATCH_STAGES[Math.min(BATCH_STAGES.length - 1, BATCH_STAGES.indexOf(b.stage) + 1)]; if (b.stage === 'Ready to Dispatch') b.eta = 'Ready Now'; save(); render('batches'); toast('Batch moved to: ' + b.stage); }
-      return;
-    }
-    var delB = e.target.closest('[data-del-batch]');
-    if (delB) { data.batches.splice(parseInt(delB.dataset.delBatch, 10), 1); save(); render('batches'); toast('Batch removed'); return; }
-
-    var tRev = e.target.closest('[data-toggle-review]');
-    if (tRev) { var rv = data.reviews[parseInt(tRev.dataset.toggleReview, 10)]; if (rv) { rv.status = rv.status === 'Approved' ? 'Pending' : 'Approved'; save(); render('reviews'); toast('Review ' + rv.status); } return; }
-
-    var rRev = e.target.closest('[data-reply-review]');
-    if (rRev) {
-      var ri2 = parseInt(rRev.dataset.replyReview, 10), rv2 = data.reviews[ri2];
-      if (rv2) openModal('<div class="modal-head"><h3>Reply to ' + rv2.customer + '</h3><button type="button" class="modal-x" data-close-modal>&times;</button></div><form class="modal-form" data-review-reply="' + ri2 + '"><label>Customer Comment<textarea readonly style="background:#fbf7ee;min-height:64px;padding:10px">' + rv2.text + '</textarea></label><label>Official Kitchen Reply<textarea name="reply" required style="min-height:84px;padding:10px">' + (rv2.reply || '') + '</textarea></label><div class="modal-foot"><button type="button" class="secondary-btn" data-close-modal>Cancel</button><button type="submit" class="primary">Post Reply</button></div></form>');
-      return;
-    }
-    var dRev = e.target.closest('[data-del-review]');
-    if (dRev) { data.reviews.splice(parseInt(dRev.dataset.delReview, 10), 1); save(); render('reviews'); toast('Review deleted'); return; }
 
     var vcBtn = e.target.closest('[data-view-cust]');
     if (vcBtn) {
@@ -962,15 +861,6 @@
       return;
     }
 
-    var ctf = e.target.closest('[data-content-form]');
-    if (ctf) {
-      e.preventDefault();
-      var ctfd = new FormData(ctf);
-      data.content = { announcement: String(ctfd.get('announcement')), heroHeadline: String(ctfd.get('heroHeadline')), campaign: String(ctfd.get('campaign')) };
-      save(); toast('Storefront content saved');
-      return;
-    }
-
     var sf = e.target.closest('[data-settings-form]');
     if (sf) {
       e.preventDefault();
@@ -988,30 +878,12 @@
       var newId = '#GG-' + Math.floor(1050 + Math.random() * 8900);
       data.orders.unshift({ id: newId, customer: String(ofd.get('customer')).trim(), items: String(ofd.get('items')).trim(), total: Number(ofd.get('total') || 299), payment: String(ofd.get('payment')), status: 'Pending', date: 'Just now' });
       save(); closeModal(); render('orders'); toast('Manual order ' + newId + ' created');
-      return;
-    }
-
-    var bform = e.target.closest('[data-batch-form]');
-    if (bform) {
-      e.preventDefault();
-      var bfd = new FormData(bform);
-      data.batches = data.batches || [];
-      data.batches.unshift({ id: 'B-' + Math.floor(205 + Math.random() * 700), item: String(bfd.get('item')).trim(), qty: String(bfd.get('qty')).trim(), chef: String(bfd.get('chef')).trim(), stage: 'Prep & Dough', eta: String(bfd.get('eta')).trim() });
-      save(); closeModal(); render('batches'); toast('Kitchen batch scheduled');
-      return;
-    }
-
-    var rr = e.target.closest('[data-review-reply]');
-    if (rr) {
-      e.preventDefault();
-      var idx = parseInt(rr.dataset.reviewReply, 10);
-      if (data.reviews[idx]) { data.reviews[idx].reply = String(new FormData(rr).get('reply')).trim(); data.reviews[idx].status = 'Approved'; save(); closeModal(); render('reviews'); toast('Reply posted & review approved'); }
     }
   });
 
   window.addEventListener('storage', function () { render(activeView, true); });
 
   var initHash = window.location.hash.replace('#', '');
-  var validViews = ['dashboard', 'products', 'orders', 'batches', 'reviews', 'customers', 'categories', 'content', 'analytics', 'settings'];
+  var validViews = ['dashboard', 'products', 'orders', 'customers', 'categories', 'settings'];
   render(validViews.indexOf(initHash) >= 0 ? initHash : 'dashboard', true);
 }());

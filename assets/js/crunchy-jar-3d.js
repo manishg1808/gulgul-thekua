@@ -71,7 +71,7 @@ import * as THREE from './vendor/three.module.min.js';
   wrapTex.wrapS = THREE.RepeatWrapping;
   wrapTex.anisotropy = 4;
 
-  var thekuaTex = loader.load('assets/img/thekua-from-plate.png');
+  var thekuaTex = loader.load('assets/img/scroll-thekua.png');
   thekuaTex.colorSpace = THREE.SRGBColorSpace;
 
   // Root bottle group: rotates 360deg smoothly around Y axis
