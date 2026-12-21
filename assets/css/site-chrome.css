@@ -212,13 +212,13 @@ body .site-main.ttc-home { max-width: 100%; width: 100%; padding: 0; margin: 0; 
 .ttc-foot__links a { display: inline-block; padding: 2px 0; font-size: 0.96rem; line-height: 1.5; color: rgba(var(--ttc-cream-rgb), 0.85); text-decoration: none; overflow-wrap: break-word; transition: color 0.25s ease; }
 .ttc-foot__links a:hover { color: var(--ttc-gold); }
 .ttc-foot :is(a, button):focus-visible { outline: 2px solid var(--ttc-gold); outline-offset: 3px; }
-.ttc-foot__legal { padding: 22px 0 clamp(150px, 19vw, 290px); }
+.ttc-foot__legal { padding: 22px 0 clamp(165px, 22.5vw, 330px); }
 .ttc-home .ttc-foot__copy { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 0.8rem; line-height: 1.6; color: rgba(var(--ttc-cream-rgb), 0.6); }
 .ttc-foot__copy a { color: inherit; }
 .ttc-foot__copy a:hover { color: var(--ttc-gold); }
-/* The wordmark, set huge and cut off by the bottom edge; it writes itself in letter by letter each time it comes into
-   view (home-v2.js toggles is-in): the outline wipes on, then the letter fills in the brand's sand. */
-.ttc-home .ttc-foot__word { position: absolute; left: 50%; bottom: -0.26em; margin: 0; transform: translateX(-50%); font: 600 clamp(140px, 23vw, 330px)/1 var(--ttc-display); /* ~85% of the letters show, the foot just cropped */ letter-spacing: -0.02em; color: transparent; -webkit-text-stroke: 1px rgba(var(--ttc-gold-rgb), 0.26); pointer-events: none; user-select: none; white-space: nowrap; }
+/* The wordmark, framed cleanly above the bottom edge so the full letters show; it writes itself in letter by letter
+   each time it comes into view (home-v2.js toggles is-in): the outline wipes on, then fills in the brand's sand. */
+.ttc-home .ttc-foot__word { position: absolute; left: 50%; bottom: 0.08em; margin: 0; transform: translateX(-50%); font: 600 clamp(120px, 21vw, 300px)/0.92 var(--ttc-display); letter-spacing: -0.02em; color: transparent; -webkit-text-stroke: 1px rgba(var(--ttc-gold-rgb), 0.26); pointer-events: none; user-select: none; white-space: nowrap; }
 .ttc-foot__word span { position: relative; display: inline-block; clip-path: inset(-10% 100% -10% 0); transition: clip-path 0.25s ease; }
 .ttc-foot__word.is-in span { clip-path: inset(-10% 0 -10% 0); transition: clip-path 0.55s var(--ttc-ease) calc(var(--i, 0) * 0.16s); }
 .ttc-foot__word span::before { content: attr(data-ch); position: absolute; inset: 0; -webkit-text-stroke: 0; color: transparent; background: linear-gradient(to top, var(--fill-foot) 0%, var(--fill-crown) 100%); -webkit-background-clip: text; background-clip: text; clip-path: inset(100% 0 0 0); transition: clip-path 0.3s ease; pointer-events: none; }
@@ -231,8 +231,8 @@ html:not(.ttc-anim) .ttc-foot__word span, html:not(.ttc-anim) .ttc-foot__word sp
   .ttc-foot__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
   .ttc-foot__brand, .ttc-foot__col:last-child { grid-column: 1 / -1; }
   .ttc-foot__field { grid-template-columns: minmax(0, 1fr); }
-  .ttc-foot__legal { padding-bottom: clamp(104px, 28vw, 190px); }
-  .ttc-home .ttc-foot__word { font-size: clamp(96px, 27vw, 200px); bottom: -0.26em; } /* cropped at the foot, as on desktop */
+  .ttc-foot__legal { padding-bottom: clamp(112px, 27vw, 210px); }
+  .ttc-home .ttc-foot__word { font-size: clamp(82px, 24vw, 185px); bottom: 0.1em; }
   .ttc-home .ttc-foot__copy { display: grid; }
 }
 

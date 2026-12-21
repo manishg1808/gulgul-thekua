@@ -44,9 +44,9 @@ import * as THREE from './vendor/three.module.min.js';
 
   var scene = new THREE.Scene();
 
-  var camera = new THREE.PerspectiveCamera(28, 589 / 840, 0.1, 30);
-  camera.position.set(0, 0.52, 6.8);
-  camera.lookAt(0, 0.10, 0);
+  var camera = new THREE.PerspectiveCamera(31, 589 / 840, 0.1, 30);
+  camera.position.set(0, 0.72, 7.1);
+  camera.lookAt(0, 0.50, 0);
 
   // Studio 3-point lighting for warm plastic & golden thekua realism
   var hemi = new THREE.HemisphereLight(0xfff7ea, 0x5c3719, 1.35);
@@ -135,14 +135,17 @@ import * as THREE from './vendor/three.module.min.js';
   host.classList.add('is-3d-ready');
 
   function resize() {
-    var w = host.clientWidth || 260;
-    var h = host.clientHeight || 370;
+    var w = canvas.clientWidth || Math.round((host.clientWidth || 260) * 1.48);
+    var h = canvas.clientHeight || Math.round((host.clientHeight || 370) * 1.54);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
   resize();
   window.addEventListener('resize', resize);
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(resize).observe(host);
+  }
 
   var isVisible = true;
   var catSec = document.querySelector('[data-cat-sec]');
