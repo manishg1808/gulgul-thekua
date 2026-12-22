@@ -1,0 +1,3 @@
+DirectoryIndex index.php
+RewriteEngine On
+RewriteRule ^(index|product-form)\.html$ /totaltech/thekuaA/admin/$1.php [R=302,L,QSA]

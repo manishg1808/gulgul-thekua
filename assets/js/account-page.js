@@ -16,7 +16,13 @@
     } catch (_) { return fallback; }
   }
   function save(k, v) {
-    try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {}
+    try { saveStoreList(k,v); } catch (_) {}
+  }
+  async function accountAuth(payload) {
+    var response = await storeFetch('api/auth.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    var result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Sign in failed');
+    return result;
   }
 
   function syncBadges() {
@@ -35,10 +41,18 @@
     if (window.ttcSyncHeaderUser) window.ttcSyncHeaderUser(user);
   }
 
-  function init() {
+  async function init() {
     var root = document.querySelector('[data-account-root]');
     if (!root) return;
 
+    const session=await window.storeReady;
+    if(!session)return;
+    let orders=[],address={};
+    if(session.user){
+      const [rows,profile]=await Promise.all(['orders','account'].map(k=>storeFetch('api/'+k+'.php').then(r=>r.json())));
+      orders=rows.map(o=>({...o,dbId:o.id,id:o.order_code,total:Number(o.grand_total),date:o.created_at,payment:o.payment_method,customer:o.customer_name.replace(/[<>&"]/g,''),phone:o.customer_phone,email:o.customer_email,address:o.shipping_address}));
+      address=profile.addresses[0]||{};
+    }
     var tab = 'login';
     var dashTab = 'overview';
     var errMsg = '';
@@ -48,13 +62,12 @@
       var user = load(USER_KEY, null);
       var cart = load(CART_KEY, []);
       var wish = load(WISH_KEY, []);
-      var orders = load(ORDERS_KEY, []);
-      var addr = load(ADDR_KEY, {});
+      var addr = address;
 
       if (!user) {
         var isReg = tab === 'register';
         root.innerHTML =
-          '<div class="ttc-acc__authwrap">' +
+          cleanMarkup('<div class="ttc-acc__authwrap">' +
             '<div class="ttc-acc__brand">' +
               '<span class="ttc-acc__badge">Gulgul Thekua Family</span>' +
               '<h1>Pure Mithila Taste,<br><em>Delivered Fresh.</em></h1>' +
@@ -79,8 +92,8 @@
                       '<label>Mobile Number<input type="tel" name="phone" required placeholder="+91 98765 43210"></label>' +
                       '<label>Email Address<input type="email" name="email" required placeholder="you@example.com"></label>' +
                     '</div>' +
-                    '<label>Password<div class="ttc-auth__pw"><input type="password" name="password" required minlength="4" placeholder="Create password"><button type="button" data-acc-pw aria-label="Show password"><i class="ri-eye-line" aria-hidden="true"></i></button></div></label>' +
-                    '<label>Confirm Password<div class="ttc-auth__pw"><input type="password" name="confirm" required minlength="4" placeholder="Re-enter password"><button type="button" data-acc-pw aria-label="Show password"><i class="ri-eye-line" aria-hidden="true"></i></button></div></label>' +
+                    '<label>Password<div class="ttc-auth__pw"><input type="password" name="password" required minlength="10" placeholder="At least 10 characters"><button type="button" data-acc-pw aria-label="Show password"><i class="ri-eye-line" aria-hidden="true"></i></button></div></label>' +
+                    '<label>Confirm Password<div class="ttc-auth__pw"><input type="password" name="confirm" required minlength="10" placeholder="Re-enter password"><button type="button" data-acc-pw aria-label="Show password"><i class="ri-eye-line" aria-hidden="true"></i></button></div></label>' +
                     '<button type="submit" class="ttc-msp__btn">REGISTER &amp; CONTINUE &rarr;</button>' +
                   '</form>' +
                   '<p class="ttc-auth__switch">Already registered? <button type="button" data-acc-tab="login">Sign In</button></p>'
@@ -92,15 +105,13 @@
                   '<p class="ttc-auth__switch">New here? <button type="button" data-acc-tab="register">Create an Account</button></p>'
               ) +
             '</div>' +
-          '</div>';
+          '</div>');
         syncBadges();
         return;
       }
 
-      var initials = String(user.name || 'G').trim().split(/\s+/).map(function (w) { return w[0] || ''; }).join('').slice(0, 2).toUpperCase() || 'G';
       var cartQty = cart.reduce(function (s, it) { return s + (it.qty || 1); }, 0);
       var cartSum = cart.reduce(function (s, it) { return s + (it.price || 0) * (it.qty || 1); }, 0);
-      var totalSpent = orders.reduce(function (s, o) { return s + Number(o.total || 0); }, 0);
       var hasAddr = !!(addr.house || addr.city || addr.pincode);
       var fullAddrText = hasAddr
         ? [addr.house, addr.area, addr.city, addr.state].filter(Boolean).join(', ') + (addr.pincode ? ' - ' + addr.pincode : '')
@@ -110,33 +121,32 @@
       if (dashTab === 'overview') {
         bodyHtml =
           '<div class="ttc-ud-sec">' +
-            '<div class="ttc-ud-sechead"><h3>Account Overview</h3><button type="button" class="ttc-ud-link" data-dash-tab="profile"><i class="ri-pencil-line"></i> Edit Details</button></div>' +
-            '<div class="ttc-ud-infogrid">' +
-              '<div class="ttc-ud-infobox"><span><i class="ri-user-3-line"></i> Member Name</span><strong>' + user.name + '</strong><small>Verified Gulgul Customer</small></div>' +
-              '<div class="ttc-ud-infobox"><span><i class="ri-mail-line"></i> Email Address</span><strong>' + (user.email || addr.email || 'Not added') + '</strong><small>Order updates &amp; receipts</small></div>' +
-              '<div class="ttc-ud-infobox"><span><i class="ri-phone-line"></i> Mobile Number</span><strong>' + (user.phone || addr.phone || 'Not added') + '</strong><small>Delivery coordination</small></div>' +
-              '<div class="ttc-ud-infobox"><span><i class="ri-map-pin-line"></i> Saved Address</span><strong>' + (addr.city || 'Setup Required') + '</strong><small>' + fullAddrText + '</small></div>' +
-            '</div>' +
+            '<div class="ttc-ud-sechead"><h3>Contact details</h3><button type="button" class="ttc-ud-link" data-dash-tab="profile">Edit details</button></div>' +
+            '<dl class="account-details">' +
+              '<dt>Email</dt><dd>' + (user.email || 'Not added') + '</dd>' +
+              '<dt>Mobile</dt><dd>' + (user.phone || 'Not added') + '</dd>' +
+              '<dt>Delivery address</dt><dd>' + fullAddrText + '</dd>' +
+            '</dl>' +
           '</div>' +
           '<div class="ttc-ud-sec">' +
             '<div class="ttc-ud-sechead"><h3>Recent Orders (' + orders.length + ')</h3>' + (orders.length ? '<button type="button" class="ttc-ud-link" data-dash-tab="orders">View All &rarr;</button>' : '') + '</div>' +
             (!orders.length
-              ? '<div class="ttc-acc__empty"><i class="ri-shopping-bag-3-line ttc-ud-emptyic"></i><h4>No orders placed yet</h4><p>Order your first fresh homemade batch from Mithila kitchen!</p><a href="shop.html" class="ttc-msp__btn" style="display:inline-flex;align-items:center;padding:0 22px;text-decoration:none">Explore Fresh Store &rarr;</a></div>'
+              ? '<div class="ttc-acc__empty"><h4>No orders placed yet</h4><a class="ttc-ud-link" href="shop.html">Browse shop</a></div>'
               : '<div class="ttc-acc__orders">' + orders.slice(0, 3).map(orderRowHtml).join('') + '</div>') +
           '</div>';
       } else if (dashTab === 'orders') {
         bodyHtml =
           '<div class="ttc-ud-sec">' +
-            '<div class="ttc-ud-sechead"><h3>My Orders History (' + orders.length + ')</h3><a href="shop.html" class="ttc-ud-link">Order More &rarr;</a></div>' +
+            '<div class="ttc-ud-sechead"><h3>Orders (' + orders.length + ')</h3><a href="shop.html" class="ttc-ud-link">Order More &rarr;</a></div>' +
             (!orders.length
-              ? '<div class="ttc-acc__empty"><i class="ri-shopping-bag-3-line ttc-ud-emptyic"></i><h4>No orders yet</h4><p>Your placed orders and live delivery status will appear here.</p><a href="shop.html" class="ttc-msp__btn" style="display:inline-flex;align-items:center;padding:0 22px;text-decoration:none">Browse Shop &rarr;</a></div>'
+              ? '<div class="ttc-acc__empty"><h4>No orders yet</h4><a class="ttc-ud-link" href="shop.html">Browse shop</a></div>'
               : '<div class="ttc-acc__orders">' + orders.map(orderRowHtml).join('') + '</div>') +
           '</div>';
       } else if (dashTab === 'profile') {
         bodyHtml =
           '<div class="ttc-ud-sec">' +
-            '<div class="ttc-ud-sechead"><h3>Edit Profile &amp; Saved Delivery Address</h3></div>' +
-            (okMsg ? '<div class="ttc-acc__ok"><i class="ri-checkbox-circle-line"></i> ' + okMsg + '</div>' : '') +
+            '<div class="ttc-ud-sechead"><h3>Profile &amp; address</h3></div>' +
+            (okMsg ? '<div class="ttc-acc__ok">' + okMsg + '</div>' : '') +
             '<form class="ttc-acc__profileform" data-acc-profile>' +
               '<div class="ttc-acc__grid2">' +
                 '<label>Full Name *<input type="text" name="name" required value="' + (user.name || '') + '"></label>' +
@@ -154,14 +164,14 @@
       } else if (dashTab === 'wishlist') {
         bodyHtml =
           '<div class="ttc-ud-sec">' +
-            '<div class="ttc-ud-sechead"><h3>My Saved Wishlist (' + wish.length + ')</h3><a href="shop.html" class="ttc-ud-link">Add More &rarr;</a></div>' +
+            '<div class="ttc-ud-sechead"><h3>Wishlist (' + wish.length + ')</h3><a href="shop.html" class="ttc-ud-link">Add More &rarr;</a></div>' +
             (!wish.length
-              ? '<div class="ttc-acc__empty"><i class="ri-heart-line ttc-ud-emptyic"></i><h4>Your wishlist is empty</h4><p>Tap the heart icon on any thekua pack to save it here.</p><a href="shop.html" class="ttc-msp__btn" style="display:inline-flex;align-items:center;padding:0 22px;text-decoration:none">Explore Products &rarr;</a></div>'
+              ? '<div class="ttc-acc__empty"><h4>Your wishlist is empty</h4><a class="ttc-ud-link" href="shop.html">Browse shop</a></div>'
               : '<div class="ttc-acc__wishgrid">' + wish.map(function (w, idx) {
                   return '<div class="ttc-acc__wishitem">' +
                     '<img src="' + w.img + '" alt="">' +
                     '<div class="ttc-acc__wishmeta"><strong>' + w.name + '</strong><span>&#8377;' + w.price + '</span>' +
-                      '<div class="ttc-acc__wishbtns"><button type="button" data-acc-wadd="' + idx + '"><i class="ri-shopping-cart-line"></i> Move to Cart</button><button type="button" class="is-rm" data-acc-wrm="' + idx + '"><i class="ri-delete-bin-line"></i> Remove</button></div>' +
+                      '<div class="ttc-acc__wishbtns"><button type="button" data-acc-wadd="' + idx + '">Move to Cart</button><button type="button" class="is-rm" data-acc-wrm="' + idx + '">Remove</button></div>' +
                     '</div>' +
                   '</div>';
                 }).join('') + '</div>') +
@@ -169,9 +179,9 @@
       } else if (dashTab === 'cart') {
         bodyHtml =
           '<div class="ttc-ud-sec">' +
-            '<div class="ttc-ud-sechead"><h3>My Shopping Cart (' + cartQty + ' items)</h3>' + (cart.length ? '<a href="checkout.html" class="ttc-ud-link">Proceed to Checkout &rarr;</a>' : '') + '</div>' +
+            '<div class="ttc-ud-sechead"><h3>Cart (' + cartQty + ')</h3></div>' +
             (!cart.length
-              ? '<div class="ttc-acc__empty"><i class="ri-shopping-cart-2-line ttc-ud-emptyic"></i><h4>Your cart is empty</h4><p>Add fresh homemade thekua jars or combo packs to checkout.</p><a href="shop.html" class="ttc-msp__btn" style="display:inline-flex;align-items:center;padding:0 22px;text-decoration:none">Shop Fresh Jars &rarr;</a></div>'
+              ? '<div class="ttc-acc__empty"><h4>Your cart is empty</h4><a class="ttc-ud-link" href="shop.html">Browse shop</a></div>'
               : '<div class="ttc-acc__wishgrid">' + cart.map(function (c, idx) {
                   return '<div class="ttc-acc__wishitem">' +
                     '<img src="' + c.img + '" alt="">' +
@@ -185,49 +195,20 @@
       }
 
       root.innerHTML =
-        '<div class="ttc-acc__dash">' +
-          '<section class="ttc-ud-banner">' +
-            '<div class="ttc-ud-user">' +
-              '<div class="ttc-ud-avatar">' + initials + '<span></span></div>' +
-              '<div>' +
-                '<span class="ttc-acc__badge" style="margin-bottom:6px"><i class="ri-shield-check-line"></i> Verified Member</span>' +
-                '<h1>Namaste, ' + user.name + '!</h1>' +
-                '<p>' + (user.email || user.contact || '') + (user.phone ? ' &bull; ' + user.phone : '') + '</p>' +
-              '</div>' +
-            '</div>' +
-            '<div class="ttc-ud-banner-actions">' +
-              '<a href="shop.html" class="ttc-ud-shopbtn"><i class="ri-store-2-line"></i> Shop Fresh</a>' +
-              '<button type="button" class="ttc-ud-logout" data-acc-logout><i class="ri-logout-box-r-line"></i> Sign Out</button>' +
-            '</div>' +
-          '</section>' +
-          '<div class="ttc-acc__kpis">' +
-            '<button type="button" class="ttc-acc__kpi' + (dashTab === 'overview' ? ' is-active' : '') + '" data-dash-tab="overview"><strong><i class="ri-dashboard-line"></i> Overview</strong><span>Account Summary</span></button>' +
-            '<button type="button" class="ttc-acc__kpi' + (dashTab === 'orders' ? ' is-active' : '') + '" data-dash-tab="orders"><strong>' + orders.length + ' (' + moneyStr(totalSpent) + ')</strong><span>My Orders</span></button>' +
-            '<button type="button" class="ttc-acc__kpi' + (dashTab === 'wishlist' ? ' is-active' : '') + '" data-dash-tab="wishlist"><strong>' + wish.length + ' Saved</strong><span>My Wishlist</span></button>' +
-            '<button type="button" class="ttc-acc__kpi' + (dashTab === 'cart' ? ' is-active' : '') + '" data-dash-tab="cart"><strong>' + cartQty + ' (' + moneyStr(cartSum) + ')</strong><span>My Cart</span></button>' +
-          '</div>' +
-          '<div class="ttc-ud-layout">' +
-            '<aside class="ttc-ud-side">' +
-              '<nav class="ttc-ud-nav" aria-label="Customer Dashboard">' +
-                '<button type="button" class="' + (dashTab === 'overview' ? 'is-active' : '') + '" data-dash-tab="overview"><i class="ri-dashboard-line"></i> Account Overview</button>' +
-                '<button type="button" class="' + (dashTab === 'orders' ? 'is-active' : '') + '" data-dash-tab="orders"><i class="ri-shopping-bag-3-line"></i> My Orders <em>' + orders.length + '</em></button>' +
-                '<button type="button" class="' + (dashTab === 'profile' ? 'is-active' : '') + '" data-dash-tab="profile"><i class="ri-user-settings-line"></i> Profile &amp; Address</button>' +
-                '<button type="button" class="' + (dashTab === 'wishlist' ? 'is-active' : '') + '" data-dash-tab="wishlist"><i class="ri-heart-line"></i> My Wishlist <em>' + wish.length + '</em></button>' +
-                '<button type="button" class="' + (dashTab === 'cart' ? 'is-active' : '') + '" data-dash-tab="cart"><i class="ri-shopping-cart-2-line"></i> My Cart <em>' + cartQty + '</em></button>' +
-              '</nav>' +
-              '<div class="ttc-ud-addr">' +
-                '<span><i class="ri-map-pin-2-line"></i> Default Delivery Address</span>' +
-                '<p>' + fullAddrText + '</p>' +
-                '<button type="button" data-dash-tab="profile">' + (hasAddr ? 'Update Address' : '+ Add Address') + '</button>' +
-              '</div>' +
-            '</aside>' +
+        cleanMarkup('<div class="ttc-acc__dash">' +
+          '<div class="account-heading"><h1>' + user.name + '</h1><button type="button" class="ttc-ud-link" data-acc-logout>Sign out</button></div>' +
+          '<nav class="account-tabs" aria-label="My account">' +
+            Object.entries({overview:'Overview',orders:'Orders',profile:'Profile &amp; address',wishlist:'Wishlist',cart:'Cart'}).map(function(entry){
+              return '<button type="button" data-dash-tab="' + entry[0] + '"' + (dashTab === entry[0] ? ' aria-current="page"' : '') + '>' + entry[1] + '</button>';
+            }).join('') +
+          '</nav>' +
+          '<div>' +
             '<div class="ttc-acc__panel">' + bodyHtml + '</div>' +
           '</div>' +
-        '</div>';
+        '</div>');
       syncBadges();
     }
 
-    function moneyStr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
 
     function orderRowHtml(o) {
       var stCls = String(o.status || 'Confirmed').toLowerCase().replace(/\s+/g, '-');
@@ -257,6 +238,7 @@
       }
 
       if (e.target.closest('[data-acc-logout]')) {
+        flushStore().then(()=>accountAuth({action:'logout'})).then(()=>location.reload()).catch(()=>alert('Sign out failed'));
         save(USER_KEY, null);
         okMsg = '';
         errMsg = '';
@@ -302,13 +284,12 @@
       }
     });
 
-    root.addEventListener('submit', function (e) {
+    root.addEventListener('submit', async function (e) {
       var authForm = e.target.closest('[data-acc-form]');
       if (authForm) {
         e.preventDefault();
         var fd = new FormData(authForm);
         var mode = authForm.getAttribute('data-acc-form');
-        var users = load(USERS_KEY, []);
 
         if (mode === 'register') {
           var name = String(fd.get('name') || '').trim();
@@ -317,15 +298,8 @@
           var pw = String(fd.get('password') || '');
           var cf = String(fd.get('confirm') || '');
           if (pw !== cf) { errMsg = 'Passwords do not match.'; render(); return; }
-          if (users.some(function (u) { return (email && u.email === email) || (phone && u.phone === phone); })) {
-            errMsg = 'Account already exists with this email or mobile. Please Sign In.';
-            render();
-            return;
-          }
-          var nu = { name: name, phone: phone, email: email, contact: email || phone, password: pw, lastLogin: new Date().toLocaleString('en-IN') };
-          users.push(nu);
-          save(USERS_KEY, users);
-          save(USER_KEY, { name: nu.name, phone: nu.phone, email: nu.email, contact: nu.contact, lastLogin: nu.lastLogin });
+          try { await accountAuth({ action: 'register', name: name, phone: phone, email: email, password: pw }); location.reload(); return; }
+          catch (error) { errMsg = error.message; render(); return; }
           errMsg = '';
           render();
           return;
@@ -333,14 +307,8 @@
 
         var contact = String(fd.get('contact') || '').trim().toLowerCase();
         var lpw = String(fd.get('password') || '');
-        var match = users.find(function (u) {
-          return (u.email && u.email.toLowerCase() === contact) || (u.phone && u.phone.toLowerCase() === contact);
-        });
-        if (!match) { errMsg = 'Account not found. Please Register first.'; render(); return; }
-        if (match.password !== lpw) { errMsg = 'Incorrect password. Please try again.'; render(); return; }
-        match.lastLogin = new Date().toLocaleString('en-IN');
-        save(USERS_KEY, users);
-        save(USER_KEY, { name: match.name, phone: match.phone, email: match.email, contact: match.contact, lastLogin: match.lastLogin });
+        try { await accountAuth({ action: 'login', contact: contact, password: lpw }); location.reload(); return; }
+        catch (error) { errMsg = error.message; render(); return; }
         errMsg = '';
         render();
         return;
@@ -354,8 +322,7 @@
         u.name = String(pfd.get('name') || u.name).trim();
         u.phone = String(pfd.get('phone') || '').trim();
         u.email = String(pfd.get('email') || '').trim();
-        save(USER_KEY, u);
-        var a = load(ADDR_KEY, {});
+        var a = {...address};
         a.name = u.name;
         a.phone = u.phone;
         a.email = u.email;
@@ -364,16 +331,14 @@
         a.area = String(pfd.get('area') || '').trim();
         a.city = String(pfd.get('city') || '').trim();
         a.state = String(pfd.get('state') || '').trim();
-        save(ADDR_KEY, a);
-        var allU = load(USERS_KEY, []);
-        allU = allU.map(function (item) {
-          if ((u.email && item.email === u.email) || (u.phone && item.phone === u.phone)) {
-            return Object.assign(item, { name: u.name, phone: u.phone, email: u.email, address: [a.house, a.area, a.city, a.state, a.pincode].filter(Boolean).join(', ') });
-          }
-          return item;
-        });
-        save(USERS_KEY, allU);
-        okMsg = 'Profile & delivery address saved cleanly!';
+        try {
+          var profileResponse = await storeFetch('api/account.php', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: u.name, phone: u.phone, email: u.email, address: a }) });
+          var profileResult = await profileResponse.json();
+          if (!profileResponse.ok) throw new Error(profileResult.error || 'Save failed');
+          save(USER_KEY, profileResult.user); address=a;
+        } catch (error) { errMsg = error.message; render(); return; }
+
+        okMsg = 'Profile and address saved.';
         render();
       }
     });

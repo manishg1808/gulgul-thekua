@@ -8,7 +8,7 @@
 
   function syncAdminProducts(grid) {
     try {
-      var saved = JSON.parse(localStorage.getItem('gulgul_admin_data_v1') || 'null');
+      var saved = catalog;
       if (!saved || !Array.isArray(saved.products)) return;
       var cards = Array.prototype.slice.call(grid.querySelectorAll('.ttc-msp__card'));
       cards.forEach(function (card) {
@@ -35,7 +35,7 @@
           el.className = 'ttc-msp__card';
           if (p.slug) el.setAttribute('data-slug', p.slug);
           el.innerHTML =
-            '<div class="ttc-msp__media">' +
+            cleanMarkup('<div class="ttc-msp__media">' +
               '<span class="ttc-msp__badge">' + (p.badge || 'NEW') + '</span>' +
               '<img src="' + fixImgPath(p.image) + '" alt="' + p.name + '" loading="lazy" decoding="async">' +
               '<button type="button" class="ttc-msp__topwish" data-wish-btn title="Add to Wishlist" aria-label="Add to Wishlist">&#9825;</button>' +
@@ -44,9 +44,9 @@
             '<h4 class="ttc-msp__name">' + p.name + '</h4>' +
             '<div class="ttc-msp__stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>' +
             '<p class="ttc-msp__price">' + (p.mrp && p.mrp > p.price ? '<del>&#8377;' + p.mrp + '</del> ' : '') + '<ins>&#8377;' + (p.price || 299) + '</ins></p>' +
-            '<div class="ttc-msp__stock"><div class="ttc-msp__stock-row"><span>Available: <b>' + (p.stock || 15) + '</b></span><span>Sold: <b>12</b></span></div><div class="ttc-msp__bar"><i style="width:60%"></i></div></div>' +
+            '<div class="ttc-msp__stock"><div class="ttc-msp__stock-row"><span>Available: <b>' + (p.stock) + '</b></span><span>Sold: <b>' + p.sold + '</b></span></div><div class="ttc-msp__bar"><i style="width:60%"></i></div></div>' +
             '<div class="ttc-msp__actions"><div class="ttc-msp__qty"><button type="button" data-qty-dec aria-label="Decrease quantity">&minus;</button><span data-qty-val>1</span><button type="button" data-qty-inc aria-label="Increase quantity">+</button></div><button type="button" class="ttc-msp__btn" data-msp-add>ADD TO CART</button></div>' +
-            '<a href="checkout.html?mode=buynow" class="ttc-msp__buy" data-msp-buy>BUY NOW &rarr;</a>';
+            '<a href="checkout.html?mode=buynow" class="ttc-msp__buy" data-msp-buy>BUY NOW &rarr;</a>');
           grid.appendChild(el);
         }
       });
@@ -54,9 +54,9 @@
   }
 
   function applyHomeSectionVisibility() {
-    if (!document.querySelector('[data-story]')) return;
+
     try {
-      var saved = JSON.parse(localStorage.getItem('gulgul_admin_data_v1') || 'null');
+      var saved = catalog;
       var hs = saved && saved.settings && saved.settings.homeSections;
       if (!hs) return;
       var map = {
@@ -80,37 +80,44 @@
     } catch (_) {}
   }
 
-  function syncAdminCategories() {
-    var trendGrid = document.querySelector('#trending-categories .ttc-trend__grid');
-    if (!trendGrid) return;
-    try {
-      var saved = JSON.parse(localStorage.getItem('gulgul_admin_data_v1') || 'null');
-      if (!saved || !Array.isArray(saved.categories)) return;
-      var cards = Array.prototype.slice.call(trendGrid.querySelectorAll('.ttc-trend__card'));
-      cards.forEach(function (card) {
-        var cname = ((card.querySelector('.ttc-trend__name') || {}).textContent || '').trim().toLowerCase();
-        var match = saved.categories.find(function (c) {
-          var cn = String(c.name || c).trim().toLowerCase();
-          return cn === cname || cname.indexOf(cn) >= 0 || cn.indexOf(cname) >= 0;
-        });
-        if (match && typeof match === 'object') {
-          card.style.display = (match.showOnHome === false || match.status === 'Draft') ? 'none' : '';
-          var img = card.querySelector('.ttc-trend__media img');
-          if (img && match.image) img.src = fixImgPath(match.image);
-          var desc = card.querySelector('.ttc-trend__desc');
-          if (desc && match.desc) desc.textContent = match.desc;
-          if (match.slug) card.href = 'shop.html?cat=' + encodeURIComponent(match.slug);
-        }
-      });
-    } catch (_) {}
+  function syncAdminCategories(){
+    for(const [gridSelector,cardSelector,title,description] of [
+      ['.ttc-cat__grid','.ttc-cat__item','.ttc-cat__label','.ttc-cat__sub'],
+      ['.ttc-trend__grid','.ttc-trend__card','.ttc-trend__name','.ttc-trend__desc']
+    ]){
+      const grid=document.querySelector(gridSelector);
+      const template=grid?.querySelector(cardSelector);
+      if(!template)continue;
+      grid.replaceChildren(...catalog.categories.filter(c=>c.showOnHome).map(c=>{
+        const card=template.cloneNode(true);
+        card.href='shop.html?cat='+encodeURIComponent(c.slug);
+        card.querySelector(title).textContent=c.name;
+        card.querySelector(description).textContent=c.desc||'';
+        const image=card.querySelector('img');
+        image.src=c.image;
+        image.alt=c.name;
+        return card;
+      }));
+    }
   }
 
-  function init() {
+  let catalog;
+  async function init() {
+    catalog=await window.storeReady;
+    if(!catalog)return;
+    const plate=document.querySelector('#about-gulgul .ttc-fm-about__plate');
+    const aboutImage=catalog.settings?.aboutImage;
+    if(plate && /^assets\/uploads\/[a-f0-9]{24}\.(jpg|png|webp)$/.test(aboutImage)){
+      const original=plate.src;
+      plate.addEventListener('error',()=>{plate.src=original},{once:true});
+      plate.src=aboutImage;
+    }
     applyHomeSectionVisibility();
     syncAdminCategories();
     var grid = document.querySelector('[data-msp-grid]');
     if (!grid) return;
 
+    grid.replaceChildren();
     syncAdminProducts(grid);
 
     grid.addEventListener('click', function (e) {
@@ -132,7 +139,7 @@
         btn.textContent = 'ADDED (' + cur + ') \u2713';
         setTimeout(function () {
           btn.classList.remove('is-added');
-          btn.innerHTML = orig;
+          btn.innerHTML = cleanMarkup(orig);
         }, 1500);
       }
     });

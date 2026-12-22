@@ -1,4 +1,51 @@
+let storeWrites=Promise.resolve();
+const lists={gulgul_cart_v1:'cart',gulgul_wish_v1:'wishlist'};
+window.saveStoreList=function(key,items){
+  const body=JSON.stringify({items});
+  localStorage.setItem(key,JSON.stringify(items));
+  if(!lists[key]||!localStorage.getItem('listOwner'))return;
+  storeWrites=storeWrites.then(async()=>{
+    const r=await storeFetch('api/'+lists[key]+'.php',{method:'PUT',headers:{'Content-Type':'application/json'},body,keepalive:true});
+    if(!r.ok)throw Error('Could not save '+lists[key]);
+  }).catch(e=>{alert(e.message);location.reload()});
+};
+window.flushStore=()=>storeWrites;
+async function syncLists(user){
+  const previous=localStorage.getItem('listOwner');
+  if(!user){
+    if(previous)Object.keys(lists).forEach(k=>localStorage.removeItem(k));
+    localStorage.removeItem('listOwner');
+    return;
+  }
+  localStorage.setItem('listOwner',String(user.id));
+  await Promise.all(Object.entries(lists).map(async ([key,path])=>{
+    const r=await storeFetch('api/'+path+'.php');
+    if(!r.ok)throw Error('Cannot load '+path);
+    const rows=await r.json();
+    rows.forEach(row=>{row.price=Number(row.price);row.mrp=Number(row.mrp)});
+    const guest=previous?[]:JSON.parse(localStorage.getItem(key)||'[]');
+    for(const item of guest)if(item.id&&!rows.some(x=>x.id===item.id))rows.push(item);
+    if(guest.length)saveStoreList(key,rows);
+    else localStorage.setItem(key,JSON.stringify(rows));
+  }));
+  await storeWrites;
+}
 /* Active Storefront UI: Cart Drawer, Wishlist Drawer, Quick View & Login/Profile Modal */
+window.storeReady = storeFetch('api/bootstrap.php',{cache:'no-store'}).then(async response=>{
+  if(!response.ok) throw Error('Catalogue unavailable');
+  const data=await response.json();
+  localStorage.setItem('gulgul_user_v1',JSON.stringify(data.user));
+  await syncLists(data.user);
+  data.products.forEach(p=>Object.assign(p,{
+    cat:p.category_name,category:p.category_name,img:p.images[0],image:p.images[0],
+    short:p.short_desc,desc:p.description,shipping:p.shipping_info,metaTitle:p.meta_title,
+    metaKeywords:p.meta_keywords,metaDesc:p.meta_desc,available:p.stock,sold:p.sold_count,
+    pct:100*p.stock/Math.max(1,p.stock+p.sold_count),showOnHome:!!Number(p.show_on_home),
+    reviews:0,variants:p.variants.length?p.variants:[{label:'Standard',price:p.price,mrp:p.mrp}]
+  }));
+  data.categories.forEach(c=>Object.assign(c,{image:c.image_url,desc:c.description,showOnHome:!!Number(c.show_on_home)}));
+  return data;
+}).catch(()=>{alert('Store unavailable. Please reload.');return null});
 (function () {
   'use strict';
 
@@ -14,7 +61,7 @@
     } catch (_) { return fallback; }
   }
   function save(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+    try { saveStoreList(key,val); } catch (_) {}
   }
 
   function parsePrice(str) {
@@ -31,10 +78,11 @@
     var mrp = mrpEl ? parsePrice(mrpEl.textContent) : Math.round(price * 1.18);
     var qtyEl = card.querySelector('[data-qty-val]');
     var qty = qtyEl ? Math.max(1, parseInt(qtyEl.textContent, 10) || 1) : 1;
-    return { id: name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'), name: name.trim(), img: img, price: price, mrp: mrp, qty: qty };
+    return { id: card.dataset.slug, name: name.trim(), img: img, price: price, mrp: mrp, qty: qty };
   }
 
-  function init() {
+  async function init() {
+    await window.storeReady;
     var cart = load(CART_KEY, []);
     var wish = load(WISH_KEY, []);
     var user = load(USER_KEY, null);
@@ -45,7 +93,7 @@
     var root = document.createElement('div');
     root.className = 'ttc-ui-root';
     root.innerHTML =
-      '<div class="ttc-ui-backdrop" data-ui-close hidden></div>' +
+      cleanMarkup('<div class="ttc-ui-backdrop" data-ui-close hidden></div>' +
       '<aside class="ttc-drawer" data-drawer="cart" hidden aria-label="Shopping Cart">' +
         '<div class="ttc-drawer__head"><h3>Your Cart</h3><button type="button" class="ttc-ui-x" data-ui-close aria-label="Close">&times;</button></div>' +
         '<div class="ttc-drawer__body" data-cart-list></div>' +
@@ -61,7 +109,7 @@
       '<div class="ttc-modal" data-modal="auth" hidden role="dialog" aria-modal="true" aria-label="Account Login">' +
         '<button type="button" class="ttc-ui-x ttc-modal__x" data-ui-close aria-label="Close">&times;</button>' +
         '<div data-auth-view></div>' +
-      '</div>';
+      '</div>');
     document.body.appendChild(root);
 
     var backdrop = root.querySelector('.ttc-ui-backdrop');
@@ -107,7 +155,7 @@
         var active = wish.some(function (w) { return w.id === d.id; });
         card.querySelectorAll('[data-wish-btn]').forEach(function (btn) {
           btn.classList.toggle('is-wished', active);
-          btn.innerHTML = active ? '&#9829;' : '&#9825;';
+          btn.innerHTML = cleanMarkup(active ? '&#9829;' : '&#9825;');
         });
       });
     }
@@ -124,15 +172,15 @@
       }
       if (checkoutBtn) checkoutBtn.disabled = false;
       var sum = 0;
-      cartListEl.innerHTML = cart.map(function (it, idx) {
+      cartListEl.innerHTML = cleanMarkup(cart.map(function (it, idx) {
         sum += it.price * it.qty;
         return '<div class="ttc-ui-item">' +
           '<img src="' + it.img + '" alt="">' +
           '<div class="ttc-ui-item__info"><strong>' + it.name + '</strong><span>&#8377;' + it.price + ' &times; ' + it.qty + '</span>' +
           '<div class="ttc-ui-item__ctrls"><button type="button" data-c-dec="' + idx + '">-</button><span>' + it.qty + '</span><button type="button" data-c-inc="' + idx + '">+</button><button type="button" class="ttc-ui-rm" data-c-rm="' + idx + '">Remove</button></div></div>' +
         '</div>';
-      }).join('');
-      cartTotalEl.innerHTML = '&#8377;' + sum.toLocaleString('en-IN');
+      }).join(''));
+      cartTotalEl.innerHTML = cleanMarkup('&#8377;' + sum.toLocaleString('en-IN'));
       syncCartBadge();
     }
 
@@ -143,13 +191,13 @@
         syncWishBadges();
         return;
       }
-      wishListEl.innerHTML = wish.map(function (it, idx) {
+      wishListEl.innerHTML = cleanMarkup(wish.map(function (it, idx) {
         return '<div class="ttc-ui-item">' +
           '<img src="' + it.img + '" alt="">' +
           '<div class="ttc-ui-item__info"><strong>' + it.name + '</strong><span>&#8377;' + it.price + '</span>' +
           '<div class="ttc-ui-item__ctrls"><button type="button" class="ttc-ui-move" data-w-add="' + idx + '">Move to Cart</button><button type="button" class="ttc-ui-rm" data-w-rm="' + idx + '">Remove</button></div></div>' +
         '</div>';
-      }).join('');
+      }).join(''));
       syncWishBadges();
     }
 
@@ -161,7 +209,7 @@
         var initials = String(user.name || 'G').trim().split(/\s+/).map(function (w) { return w[0] || ''; }).join('').slice(0, 2).toUpperCase() || 'G';
         var cartQty = cart.reduce(function (s, it) { return s + (it.qty || 1); }, 0);
         authViewEl.innerHTML =
-          '<div class="ttc-auth__profile">' +
+          cleanMarkup('<div class="ttc-auth__profile">' +
             '<div class="ttc-auth__avatar" aria-hidden="true">' + initials + '</div>' +
             '<div>' +
               '<span class="ttc-auth__tag">Verified Member</span>' +
@@ -175,13 +223,13 @@
           '</div>' +
           '<div class="ttc-auth__box"><p><strong>My Orders:</strong> Your next fresh homemade batch starts as soon as you place an order.</p></div>' +
           '<div class="ttc-auth__actions">' +
-            '<a href="shop.html" class="ttc-msp__btn" style="display:grid;place-items:center;text-decoration:none">BROWSE FRESH SHOP</a>' +
+            '<a href="account.html" class="ttc-msp__btn" style="display:grid;place-items:center;text-decoration:none">MY ACCOUNT</a>' +
             '<button type="button" class="ttc-auth__logout" data-auth-logout>Sign Out</button>' +
-          '</div>';
+          '</div>');
       } else {
         var isReg = authTab === 'register';
         authViewEl.innerHTML =
-          '<span class="ttc-auth__tag">Gulgul Thekua Account</span>' +
+          cleanMarkup('<span class="ttc-auth__tag">Gulgul Thekua Account</span>' +
           '<h3 class="ttc-auth__title">' + (isReg ? 'Create Your Account' : 'Welcome Back') + '</h3>' +
           '<p class="ttc-auth__sub">' + (isReg ? 'Register once for faster checkout, saved addresses &amp; wishlist sync.' : 'Sign in to view your wishlist, saved cart &amp; fresh batch orders.') + '</p>' +
           '<div class="ttc-auth__tabs" role="tablist">' +
@@ -196,8 +244,8 @@
                   '<label>Mobile Number<input type="tel" name="phone" required placeholder="+91 98765 43210"></label>' +
                   '<label>Email Address<input type="email" name="email" required placeholder="you@example.com"></label>' +
                 '</div>' +
-                '<label>Password<div class="ttc-auth__pw"><input type="password" name="password" required minlength="4" placeholder="Create password"><button type="button" data-pw-toggle aria-label="Show password">&#128065;</button></div></label>' +
-                '<label>Confirm Password<div class="ttc-auth__pw"><input type="password" name="confirm" required minlength="4" placeholder="Re-enter password"><button type="button" data-pw-toggle aria-label="Show password">&#128065;</button></div></label>' +
+                '<label>Password<div class="ttc-auth__pw"><input type="password" name="password" required minlength="10" placeholder="At least 10 characters"><button type="button" data-pw-toggle aria-label="Show password">&#128065;</button></div></label>' +
+                '<label>Confirm Password<div class="ttc-auth__pw"><input type="password" name="confirm" required minlength="10" placeholder="Re-enter password"><button type="button" data-pw-toggle aria-label="Show password">&#128065;</button></div></label>' +
                 '<button type="submit" class="ttc-msp__btn">CREATE ACCOUNT &rarr;</button>' +
               '</form>' +
               '<p class="ttc-auth__switch">Already have an account? <button type="button" data-auth-tab="login">Sign In here</button></p>'
@@ -207,7 +255,7 @@
                 '<button type="submit" class="ttc-msp__btn">SIGN IN &rarr;</button>' +
               '</form>' +
               '<p class="ttc-auth__switch">New to Gulgul Thekua? <button type="button" data-auth-tab="register">Register Free</button></p>'
-          );
+          ));
       }
     }
 
@@ -239,7 +287,7 @@
 
       // Account / Login / Profile / Order History links
       var authLink = e.target.closest('a[href="#profile"], a[href="#orders"]');
-      if (authLink) {
+      if (authLink || (user && e.target.closest('.ttc-hdr__tools a[href="account.html"]'))) {
         e.preventDefault();
         e.stopImmediatePropagation();
         renderAuth();
@@ -253,6 +301,7 @@
         var card = addBtn.closest('.ttc-msp__card');
         if (!card) return;
         cart = load(CART_KEY, []);
+        if(!card.dataset.slug)return;
         var item = cardData(card);
         var found = cart.find(function (c) { return c.id === item.id; });
         if (found) found.qty += item.qty;
@@ -283,6 +332,7 @@
         var wCard = wBtn.closest('.ttc-msp__card');
         if (!wCard) return;
         wish = load(WISH_KEY, []);
+        if(!wCard.dataset.slug)return;
         var wItem = cardData(wCard);
         var idx = wish.findIndex(function (w) { return w.id === wItem.id; });
         if (idx >= 0) wish.splice(idx, 1);
@@ -350,7 +400,7 @@
 
       // Checkout via full-page MNC checkout.html
       if (e.target.closest('[data-cart-checkout]') && cart.length) {
-        window.location.href = 'checkout.html';
+        flushStore().then(()=>location.href='checkout.html');
       }
 
       // Auth actions
@@ -376,6 +426,7 @@
         openPanel(cartDrawer);
       }
       if (e.target.closest('[data-auth-logout]')) {
+        flushStore().then(()=>storeFetch('api/auth.php',{method:'POST',body:JSON.stringify({action:'logout'})})).then(r=>{if(r.ok)location.reload();else alert('Sign out failed')});
         user = null;
         authErr = '';
         save(USER_KEY, null);
@@ -383,13 +434,18 @@
       }
     }, true);
 
-    root.addEventListener('submit', function (e) {
+    root.addEventListener('submit', async function (e) {
       var form = e.target.closest('[data-auth-form]');
       if (!form) return;
       e.preventDefault();
       var fd = new FormData(form);
       var mode = form.getAttribute('data-auth-mode') || 'login';
-      var users = load(USERS_KEY, []);
+      async function authenticate(payload) {
+        var response = await storeFetch('api/auth.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        var result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Authentication failed');
+        location.reload();
+      }
 
       if (mode === 'register') {
         var name = String(fd.get('name') || '').trim();
@@ -402,44 +458,16 @@
           renderAuth();
           return;
         }
-        var exists = users.some(function (u) {
-          return (email && u.email === email) || (phone && u.phone === phone);
-        });
-        if (exists) {
-          authErr = 'Account already registered with this email or mobile. Please Sign In.';
-          renderAuth();
-          return;
-        }
-        var newUser = { name: name, phone: phone, email: email, contact: email || phone, password: pw };
-        users.push(newUser);
-        save(USERS_KEY, users);
-        user = { name: newUser.name, phone: newUser.phone, email: newUser.email, contact: newUser.contact };
-        authErr = '';
-        save(USER_KEY, user);
-        renderAuth();
+        try { await authenticate({ action: 'register', name: name, phone: phone, email: email, password: pw }); }
+        catch (error) { authErr = error.message; renderAuth(); }
         return;
       }
 
       // Login mode
       var contact = String(fd.get('contact') || '').trim().toLowerCase();
       var lpw = String(fd.get('password') || '');
-      var match = users.find(function (u) {
-        return (u.email && u.email.toLowerCase() === contact) || (u.phone && u.phone.toLowerCase() === contact);
-      });
-      if (!match) {
-        authErr = 'No account found for "' + contact + '". Please click Register first.';
-        renderAuth();
-        return;
-      }
-      if (match.password !== lpw) {
-        authErr = 'Incorrect password. Please try again.';
-        renderAuth();
-        return;
-      }
-      user = { name: match.name, phone: match.phone, email: match.email, contact: match.contact };
-      authErr = '';
-      save(USER_KEY, user);
-      renderAuth();
+      try { await authenticate({ action: 'login', contact: contact, password: lpw }); }
+      catch (error) { authErr = error.message; renderAuth(); }
     });
 
     syncCartBadge();
@@ -453,7 +481,7 @@
           var initCh = first.slice(0, 1).toUpperCase();
           link.classList.add('is-logged-in');
           link.setAttribute('aria-label', 'My Account (' + u.name + ')');
-          link.innerHTML = '<span class="ttc-hdr__uav">' + initCh + '</span><span class="ttc-hdr__uname">' + first + '</span>';
+          link.innerHTML = cleanMarkup('<span class="ttc-hdr__uav">' + initCh + '</span><span class="ttc-hdr__uname">' + first + '</span>');
         } else {
           link.classList.remove('is-logged-in');
           link.setAttribute('aria-label', 'Account');

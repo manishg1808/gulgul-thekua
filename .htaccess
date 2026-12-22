@@ -1,0 +1,12 @@
+Options -Indexes
+RewriteEngine On
+RewriteRule (^|/)\.git(/|$) - [F,L,NC]
+<FilesMatch "(?i)^\.env(?:\..*)?$|\.sql(?:\..*)?$">
+    Require all denied
+</FilesMatch>
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "DENY"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+Header always set Content-Security-Policy "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://cdn.tailwindcss.com 'wasm-unsafe-eval'; script-src-attr 'none'"
+Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"

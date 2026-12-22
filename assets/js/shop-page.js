@@ -2,165 +2,14 @@
 (function () {
   'use strict';
 
-  var PRODUCTS = [
-    {
-      slug: '3-flavour-combo-pack',
-      name: '3 Flavour Combo Pack (400g each)',
-      cat: 'Chhath Puja Special',
-      catSlug: 'chhath-puja',
-      badge: '-15%',
-      img: 'assest/Combos Pack/Combos Pack/JAR 800GM.png',
-      price: 1099,
-      mrp: 1299,
-      rating: 5.0,
-      available: 7,
-      sold: 27,
-      pct: 79
-    },
-    {
-      slug: 'gulgul-sample-pack-3',
-      name: 'Gulgul Thekua Sample Pack of 3',
-      cat: 'Chhath Puja Special',
-      catSlug: 'chhath-puja',
-      badge: '-12%',
-      img: 'assest/Crunchy Thekua Images/Crunchy Thekua Images/Crunchy Thekua Pouch 200Gm/01.png',
-      price: 1499,
-      mrp: 1699,
-      rating: 5.0,
-      available: 22,
-      sold: 12,
-      pct: 35
-    },
-    {
-      slug: 'sooji-coconut-thekua',
-      name: 'Sooji Coconut Thekua with Desi Ghee',
-      cat: 'Atta Thekua',
-      catSlug: 'atta-thekua',
-      badge: 'UP TO 25%',
-      img: 'assest/Gur Thekua Images/Gur Thekua Images/Gur Thekua - 400GM - Jar/01.png',
-      price: 269,
-      mrp: 359,
-      priceLabel: '₹269 – ₹749',
-      rating: 4.9,
-      available: 28,
-      sold: 36,
-      pct: 56
-    },
-    {
-      slug: 'traditional-2-flavour-combo',
-      name: 'Traditional Thekua 2-Flavour Combo',
-      cat: 'Combo Pack',
-      catSlug: 'combo-pack',
-      badge: 'UP TO 22%',
-      img: 'assest/Combos Pack/Combos Pack/JAR 400GM.png',
-      price: 499,
-      mrp: 638,
-      rating: 5.0,
-      available: 30,
-      sold: 34,
-      pct: 53
-    },
-    {
-      slug: 'wheat-jaggery-thekua',
-      name: 'Wheat & Jaggery Thekua (Gur Pouch)',
-      cat: 'Atta Thekua',
-      catSlug: 'atta-thekua',
-      badge: 'UP TO 25%',
-      img: 'assest/Gur Thekua Images/Gur Thekua Images/Gur Thekua - 200GM - Pouch/01.png',
-      price: 269,
-      mrp: 359,
-      priceLabel: '₹269 – ₹749',
-      rating: 4.9,
-      available: 21,
-      sold: 19,
-      pct: 48
-    },
-    {
-      slug: 'crunchy-desi-ghee-thekua',
-      name: 'Crunchy Desi Ghee Thekua (400g Jar)',
-      cat: 'Signature Jar',
-      catSlug: 'signature-jar',
-      badge: '-10%',
-      img: 'assest/Crunchy Thekua Images/Crunchy Thekua Images/Crunchy Thekua Jar  - 400GM/01.png',
-      price: 299,
-      mrp: 349,
-      rating: 4.9,
-      available: 18,
-      sold: 44,
-      pct: 71
-    },
-    {
-      slug: 'traditional-2-flavour-combo',
-      name: 'Travel Duo Pouch Combo (2×200g)',
-      cat: 'Combo Pack',
-      catSlug: 'combo-pack',
-      badge: '-18%',
-      img: 'assest/Combos Pack/Combos Pack/POUCH 200GM.png',
-      price: 329,
-      mrp: 399,
-      rating: 4.9,
-      available: 15,
-      sold: 31,
-      pct: 67
-    },
-    {
-      slug: 'wheat-jaggery-thekua',
-      name: 'Pure Organic Jaggery Family Jar',
-      cat: 'Signature Jar',
-      catSlug: 'signature-jar',
-      badge: 'NEW',
-      img: 'assest/Gur Thekua Images/Gur Thekua Images/Gur Thekua - 400GM - Jar/02.png',
-      price: 279,
-      mrp: 329,
-      rating: 5.0,
-      available: 12,
-      sold: 38,
-      pct: 76
-    }
-  ];
-
-  var CATEGORIES = [
-    { slug: 'all', label: 'All Products' },
-    { slug: 'atta-thekua', label: 'Atta Thekua' },
-    { slug: 'chhath-puja', label: 'Chhath Puja Special' },
-    { slug: 'signature-jar', label: 'Signature Jars' },
-    { slug: 'combo-pack', label: 'Combo Packs' }
-  ];
-
-  function mergeAdminCatalog() {
-    try {
-      var saved = JSON.parse(localStorage.getItem('gulgul_admin_data_v1') || 'null');
-      if (!saved || !Array.isArray(saved.products)) return;
-      saved.products.forEach(function (ap) {
-        if (!ap.name || ap.status === 'Draft') return;
-        var pn = ap.name.trim().toLowerCase();
-        var exists = PRODUCTS.some(function (x) { return x.name.trim().toLowerCase() === pn || x.slug === ap.slug; });
-        if (!exists) {
-          var cs = String(ap.category || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-          PRODUCTS.unshift({
-            slug: ap.slug || pn.replace(/[^a-z0-9]+/g, '-'),
-            name: ap.name,
-            cat: ap.category || 'Atta Thekua',
-            catSlug: cs || 'atta-thekua',
-            badge: ap.badge || 'NEW',
-            img: String(ap.image || '').replace(/^\.\.\//, ''),
-            price: Number(ap.price || 299),
-            mrp: Number(ap.mrp || ap.price || 349),
-            rating: Number(ap.rating || 5.0),
-            available: Number(ap.stock || 20),
-            sold: 10,
-            pct: 40
-          });
-        }
-      });
-    } catch (_) {}
-  }
-
-  function init() {
+  async function init() {
     var root = document.querySelector('[data-shop-root]');
     if (!root) return;
 
-    mergeAdminCatalog();
+    const data=await window.storeReady;
+    if(!data)return;
+    const PRODUCTS=data.products;
+    const CATEGORIES=[{slug:'all',label:'All Products'},...data.categories.map(c=>({slug:c.slug,label:c.name}))];
 
     var params = new URLSearchParams(window.location.search);
     var activeCat = params.get('cat') || 'all';
@@ -169,7 +18,7 @@
     var sortBy = 'featured';
 
     root.innerHTML =
-      '<div class="ttc-shop__head">' +
+      cleanMarkup('<div class="ttc-shop__head">' +
         '<div>' +
           '<nav class="ttc-pd__crumbs"><a href="index.html">Home</a> <span>/</span> <span>Shop</span></nav>' +
           '<h1 class="ttc-shop__title" data-shop-title>Fresh Handmade Thekua Store</h1>' +
@@ -187,10 +36,10 @@
       '</div>' +
       '<div class="ttc-shop__cats" data-shop-cats>' +
         CATEGORIES.map(function (c) {
-          return '<button type="button" class="ttc-shop__cat' + (c.slug === activeCat ? ' is-active' : '') + '" data-cat="' + c.slug + '">' + c.label + '</button>';
+          return '<button type="button" class="ttc-shop__cat' + (c.slug === activeCat ? ' is-active' : '') + '" data-shop-cat="' + c.slug + '" data-cat="' + c.slug + '">' + c.label + '</button>';
         }).join('') +
       '</div>' +
-      '<div class="ttc-shop__grid" data-shop-grid></div>';
+      '<div class="ttc-shop__grid" data-shop-grid></div>');
 
     var gridEl = root.querySelector('[data-shop-grid]');
     var countEl = root.querySelector('[data-shop-count]');
@@ -201,11 +50,11 @@
       try { wish = JSON.parse(localStorage.getItem('gulgul_wish_v1') || '[]'); } catch (_) {}
       gridEl.querySelectorAll('.ttc-msp__card').forEach(function (card) {
         var name = (card.querySelector('.ttc-msp__name') || {}).textContent || '';
-        var id = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        var id = card.dataset.slug;
         var active = wish.some(function (w) { return w.id === id; });
         card.querySelectorAll('[data-wish-btn]').forEach(function (btn) {
           btn.classList.toggle('is-wished', active);
-          btn.innerHTML = active ? '&#9829;' : '&#9825;';
+          btn.innerHTML = cleanMarkup(active ? '&#9829;' : '&#9825;');
         });
       });
     }
@@ -231,7 +80,7 @@
         return;
       }
 
-      gridEl.innerHTML = list.map(function (p) {
+      gridEl.innerHTML = cleanMarkup(list.map(function (p) {
         var priceHtml = p.priceLabel
           ? '<ins>' + p.priceLabel + '</ins>'
           : '<del>&#8377;' + p.mrp.toLocaleString('en-IN') + '</del> <ins>&#8377;' + p.price.toLocaleString('en-IN') + '</ins>';
@@ -259,7 +108,7 @@
           '</div>' +
           '<a href="checkout.html?mode=buynow" class="ttc-msp__buy" data-msp-buy>BUY NOW &rarr;</a>' +
         '</article>';
-      }).join('');
+      }).join(''));
 
       syncWishHearts();
     }

@@ -4644,6 +4644,14 @@ main#main.ttc-home {
 }
 
 /* Hero Background GULGUL THEKUA Typewriter */
+:root {
+  --gulgul-cream-gold: linear-gradient(
+    180deg,
+    rgba(255, 251, 240, 0.84) 0%,
+    rgba(252, 236, 194, 0.68) 54%,
+    rgba(238, 192, 92, 0.56) 100%
+  );
+}
 .ttc-hero__bgword {
   position: absolute;
   inset: 0;
@@ -4673,12 +4681,7 @@ main#main.ttc-home {
   line-height: 0.9;
   letter-spacing: 0.025em;
   text-transform: uppercase;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 251, 240, 0.84) 0%,
-    rgba(252, 236, 194, 0.68) 54%,
-    rgba(238, 192, 92, 0.56) 100%
-  );
+  background: var(--gulgul-cream-gold);
   -webkit-background-clip: text;
   background-clip: text;
   color: rgba(255, 246, 224, 0.68);
@@ -5469,9 +5472,7 @@ main#main.ttc-home {
   flex-direction: column;
   justify-content: space-between;
   gap: 16px;
-  background:
-    radial-gradient(75% 65% at 50% 34%, rgba(226, 158, 72, 0.34) 0%, transparent 70%),
-    linear-gradient(155deg, #2d180f 0%, #150a05 100%);
+  background: var(--gulgul-cream-gold) #613417;
   border: 1px solid rgba(201, 154, 46, 0.36);
   box-shadow: 0 26px 56px -24px rgba(25, 12, 6, 0.56);
 }
@@ -5479,9 +5480,9 @@ main#main.ttc-home {
   align-self: flex-start;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(243, 200, 118, 0.16);
-  border: 1px solid rgba(243, 200, 118, 0.35);
-  color: #f6d58e;
+  background: rgba(255, 251, 240, 0.45);
+  border: 1px solid rgba(91, 46, 15, 0.38);
+  color: #55290e;
   font: 600 0.7rem/1 var(--ttc-accent);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -5494,7 +5495,7 @@ main#main.ttc-home {
 .ttc-hp__spot-img {
   width: min(290px, 85%);
   height: auto;
-  filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.65));
+  filter: drop-shadow(0 18px 22px rgba(68, 29, 5, 0.32));
   transition: transform 0.55s var(--ttc-ease);
 }
 .ttc-hp__spot:hover .ttc-hp__spot-img {
@@ -5509,18 +5510,18 @@ main#main.ttc-home {
   font: 600 0.7rem/1.2 var(--ttc-accent);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #f3c876;
+  color: #482008;
   margin-bottom: 6px;
 }
 .ttc-hp__spot-copy h3 {
   margin: 0 0 8px;
   font: 600 clamp(1.5rem, 2.2vw, 1.95rem)/1.14 var(--ttc-display);
-  color: var(--ttc-cream);
+  color: #291409;
 }
 .ttc-hp__spot-copy p {
   margin: 0 0 18px;
   font: 400 0.88rem/1.5 var(--ttc-body);
-  color: rgba(251, 246, 238, 0.78);
+  color: #30190b;
 }
 .ttc-hp__spot-foot {
   display: flex;
@@ -5530,7 +5531,7 @@ main#main.ttc-home {
 }
 .ttc-hp__spot-price {
   font: 700 0.95rem/1 var(--ttc-body);
-  color: #f6d58e;
+  color: #291409;
 }
 .ttc-hp__grid {
   display: grid;
@@ -6550,15 +6551,19 @@ main#main.ttc-home {
   flex-direction: column;
   gap: 10px;
 }
-.ttc-auth__actions .ttc-msp__btn {
-  height: 40px;
+.ttc-auth__actions > .ttc-msp__btn,
+.ttc-auth__actions > .ttc-auth__logout {
+  flex: none;
+  min-height: 44px;
+  height: auto;
+  padding: 10px 16px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  font: 600 0.9rem/1.25 var(--ttc-body);
 }
 .ttc-auth__logout {
-  height: 38px;
-  border-radius: 8px;
   border: 1px solid rgba(var(--ttc-rule-rgb), 0.35);
   background: transparent;
-  font: 600 0.82rem/1 var(--ttc-body);
   cursor: pointer;
 }
 
@@ -7501,8 +7506,8 @@ main#main.ttc-home {
   justify-content: center;
   padding: 38px 36px;
   border-radius: 24px;
-  background: linear-gradient(155deg, #2d180f 0%, #150a05 100%);
-  color: #fbf6ee;
+  background: var(--gulgul-cream-gold) #613417;
+  color: #291409;
   border: 1px solid rgba(201, 154, 46, 0.34);
   box-shadow: 0 24px 52px -24px rgba(25, 12, 6, 0.5);
 }
@@ -7512,8 +7517,8 @@ main#main.ttc-home {
   width: fit-content;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(243, 200, 118, 0.16);
-  color: #f3c876;
+  background: rgba(255, 251, 240, 0.45);
+  color: #55290e;
   font: 600 0.7rem/1 var(--ttc-accent, sans-serif);
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -7522,16 +7527,16 @@ main#main.ttc-home {
 .ttc-acc__brand h1 {
   margin: 0 0 12px;
   font: 600 clamp(1.8rem, 3vw, 2.5rem)/1.12 var(--ttc-display, serif);
-  color: #fbf6ee;
+  color: inherit;
 }
 .ttc-acc__brand h1 em {
-  color: #f3c876;
+  color: #70300e;
   font-style: italic;
 }
 .ttc-acc__brand p {
   margin: 0 0 20px;
   font: 400 0.94rem/1.55 var(--ttc-body, sans-serif);
-  color: rgba(251, 246, 238, 0.8);
+  color: #30190b;
 }
 .ttc-acc__perks {
   display: grid;
@@ -7550,8 +7555,9 @@ main#main.ttc-home {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: rgba(243, 200, 118, 0.2);
-  color: #f3c876;
+  background: #55290e;
+  color: #fff3ce;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   font-size: 0.72rem;
@@ -7575,6 +7581,59 @@ main#main.ttc-home {
 .ttc-acc__dash {
   display: grid;
   gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 900px;
+  margin-inline: auto;
+}
+.account-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.account-heading h1 {
+  margin: 0;
+  font: 600 clamp(1.65rem, 4vw, 2.5rem)/1.2 var(--ttc-display, serif);
+  overflow-wrap: anywhere;
+}
+.account-heading button { flex-shrink: 0; }
+.account-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(16px, 3vw, 32px);
+  border-bottom: 1px solid #ddcbb6;
+}
+.account-tabs button {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 12px 0;
+  color: #644c3c;
+  font: 500 1rem/1.4 var(--ttc-body);
+  cursor: pointer;
+}
+.account-tabs button:is(:hover,[aria-current]) {
+  color: #89490f;
+  border-color: currentColor;
+}
+.account-details {
+  display: grid;
+  grid-template-columns: minmax(100px, 25%) 1fr;
+  gap: 12px 20px;
+  margin: 0;
+  line-height: 1.5;
+}
+.account-details dt { color: #715949; }
+.account-details dd { margin: 0; overflow-wrap: anywhere; }
+.ttc-acc__dash .ttc-acc__empty {
+  padding: 6px 0;
+  text-align: left;
+}
+.ttc-acc__dash .ttc-acc__empty h4 { margin: 0 0 8px; font-weight: 400; }
+@media (max-width: 540px) {
+  .account-details { grid-template-columns: 1fr; gap: 2px; }
+  .account-details dd { margin-bottom: 10px; }
+  .account-tabs button { font-size: .9rem; padding: 10px 0; }
 }
 .ttc-acc__top {
   display: flex;

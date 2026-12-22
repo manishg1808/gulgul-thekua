@@ -1,4 +1,4 @@
-(function () {
+(async function () {
   'use strict';
 
   var KEY = 'gulgul_admin_data_v1';
@@ -9,7 +9,7 @@
   var STORE_CART_KEY = 'gulgul_cart_v1';
   var STORE_WISH_KEY = 'gulgul_wish_v1';
 
-  var ORDER_STATUSES = ['Pending', 'Processing', 'Packed', 'Shipped', 'Delivered', 'Cancelled'];
+  var ORDER_STATUSES = ['Pending', 'Confirmed', 'Processing', 'Packed', 'Shipped', 'Delivered', 'Cancelled'];
   var CAT_ICONS = ['ri-plant-line', 'ri-sun-line', 'ri-archive-2-line', 'ri-gift-line', 'ri-award-line', 'ri-luggage-cart-line', 'ri-store-2-line'];
   var CAT_IMG_DEFAULT = '../assest/Gur Thekua Images/Gur Thekua Images/Gur Thekua - 400GM - Jar/01.png';
   var CAT_IMG_PRESETS = [
@@ -49,7 +49,11 @@
     customers: { page: 1, perPage: 5 }
   };
 
-  var data = load();
+  var data = {...clone(window.GulgulAdmin),...await loadCatalog()};
+  const response=await storeFetch('../api/orders.php?admin=1');
+  if(!response.ok){location.href='login.php';return;}
+  const rows=await response.json();
+  data.orders=rows.map(o=>({...o,dbId:o.id,id:o.order_code,total:Number(o.grand_total),date:o.created_at,payment:o.payment_method,customer:o.customer_name.replace(/[<>&"]/g,''),phone:o.customer_phone,email:o.customer_email,address:o.shipping_address}));
 
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
   function safeParse(k, fb) { try { var r = JSON.parse(localStorage.getItem(k)); return r || fb; } catch (_) { return fb; } }
@@ -64,40 +68,12 @@
     });
   }
 
-  function compressCatImage(file, cb) {
-    var reader = new FileReader();
-    reader.onload = function (ev) {
-      var img = new Image();
-      img.onload = function () {
-        var max = 560, w = img.width, h = img.height;
-        if (w > max || h > max) {
-          if (w >= h) { h = Math.round((h * max) / w); w = max; }
-          else { w = Math.round((w * max) / h); h = max; }
-        }
-        var c = document.createElement('canvas');
-        c.width = w; c.height = h;
-        c.getContext('2d').drawImage(img, 0, 0, w, h);
-        cb(c.toDataURL(file.type === 'image/png' ? 'image/webp' : 'image/jpeg', 0.84));
-      };
-      img.onerror = function () { cb(ev.target.result); };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
+  function save(){
+    adminRequest('settings.php','PUT',data.settings).catch(err=>{alert(err.message);location.reload()});
   }
-
-  function load() {
-    var base = clone(window.GulgulAdmin);
-    var saved = safeParse(KEY, null);
-    var merged = (saved && Array.isArray(saved.products)) ? Object.assign(base, saved) : base;
-    merged.categories = normalizeCategories(merged.categories);
-    return merged;
+  function changeCatalog(promise,view){
+    promise.then(()=>{location.hash=view;location.reload()}).catch(err=>alert(err.message));
   }
-
-  function save() {
-    localStorage.setItem(KEY, JSON.stringify(data));
-    syncBadges();
-  }
-
   function catNames() { return data.categories.map(function (c) { return c.name; }); }
   function money(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
 
@@ -152,16 +128,7 @@
     '</div>';
   }
 
-  function allOrders() {
-    var live = safeParse(STORE_ORDERS_KEY, []);
-    var mappedLive = live.map(function (o) {
-      return { id: o.id, customer: o.customer || 'Storefront Customer', items: o.items || 'Fresh Thekua Order', total: Number(o.total || 0), status: o.status || 'Pending', payment: o.payment || 'Online', date: o.date || 'Today', isLive: true };
-    });
-    var ids = {}, merged = [];
-    mappedLive.concat(data.orders || []).forEach(function (o) { if (!ids[o.id]) { ids[o.id] = true; merged.push(o); } });
-    return merged;
-  }
-
+  function allOrders() {return data.orders;}
   function allCustomers() {
     var reg = safeParse(STORE_USERS_KEY, []);
     var active = safeParse(STORE_ACTIVE_USER_KEY, null);
@@ -246,7 +213,7 @@
   }
 
   function openModal(html) {
-    modalWrap.innerHTML = '<div class="admin-modal" role="dialog" aria-modal="true">' + html + '</div>';
+    modalWrap.innerHTML = cleanMarkup('<div class="admin-modal" role="dialog" aria-modal="true">' + html + '</div>');
     modalWrap.hidden = false;
   }
   function closeModal() { modalWrap.hidden = true; modalWrap.innerHTML = ''; }
@@ -259,7 +226,7 @@
     var lowList = data.products.filter(function (p) { return p.stock < 10; });
     var onlineCust = allCustomers().find(function (c) { return c.isOnline; });
 
-    return '<section class="welcome"><div><span class="admin-kicker">STORE OVERVIEW</span><h2>Fresh batches, <em>beautifully managed.</em></h2><p>Manage inventory, SEO catalogue, live orders, and categories from one place.</p></div><div class="quick-actions"><button class="secondary-btn" data-action="export-orders"><i class="ri-download-2-line"></i> Export Orders</button><a class="primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px" href="product-form.html"><i class="ri-add-line"></i> Add product</a></div></section>' +
+    return '<section class="welcome"><div><span class="admin-kicker">STORE OVERVIEW</span><h2>Fresh batches, <em>beautifully managed.</em></h2><p>Manage inventory, SEO catalogue, live orders, and categories from one place.</p></div><div class="quick-actions"><button class="secondary-btn" data-action="export-orders"><i class="ri-download-2-line"></i> Export Orders</button><a class="primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px" href="product-form.php"><i class="ri-add-line"></i> Add product</a></div></section>' +
       (onlineCust ? '<div class="live-user-banner"><div><span class="live-tag">ONLINE ON STOREFRONT</span> <b>' + onlineCust.name + '</b> (' + (onlineCust.email || onlineCust.phone) + ') &bull; Cart: <b>' + onlineCust.liveCart.length + '</b> &bull; Wishlist: <b>' + onlineCust.liveWish.length + '</b></div><button type="button" class="mini-btn" data-view-link="customers">View User Data &rarr;</button></div>' : '') +
       '<div class="kpis">' +
         '<article><span>Total order revenue</span><strong>' + money(rev) + '</strong><small class="up">' + orders.length + ' total orders tracked</small></article>' +
@@ -322,7 +289,7 @@
               '<p>' + statusBadge(st) + ' <span class="stock-copy">' + p.stock + ' in stock &bull; ' + ((p.variants || []).length || 1) + ' packs</span></p>' +
               '<div class="card-actions">' +
                 '<button class="icon-btn" data-restock="' + p.id + '" title="Add +10 Stock"><i class="ri-add-box-line"></i> +10</button>' +
-                '<a class="icon-btn" href="product-form.html?id=' + p.id + '" title="Edit Product"><i class="ri-pencil-line"></i> Edit</a>' +
+                '<a class="icon-btn" href="product-form.php?id=' + p.id + '" title="Edit Product"><i class="ri-pencil-line"></i> Edit</a>' +
                 '<button class="icon-btn" data-dup-prod="' + p.id + '" title="Duplicate"><i class="ri-file-copy-line"></i></button>' +
                 '<button class="icon-btn danger-button" data-delete="' + p.id + '" title="Delete"><i class="ri-delete-bin-line"></i></button>' +
               '</div></div></article>';
@@ -339,11 +306,11 @@
               '<td><b>' + p.stock + '</b> <button class="mini-btn" data-restock="' + p.id + '">+10</button></td>' +
               '<td><button type="button" class="home-pill ' + (onHome ? 'is-on' : 'is-off') + '" data-toggle-home="' + p.id + '"><i class="' + (onHome ? 'ri-home-heart-fill' : 'ri-eye-off-line') + '"></i> ' + (onHome ? 'Shown' : 'Hidden') + '</button></td>' +
               '<td>' + (p.metaTitle ? '<span class="seo-pill">Ready ✓</span>' : '<small>Pending</small>') + '</td>' +
-              '<td><div class="card-actions" style="margin:0"><a class="icon-btn" href="product-form.html?id=' + p.id + '" title="Edit"><i class="ri-pencil-line"></i> Edit</a><button class="icon-btn" data-dup-prod="' + p.id + '" title="Duplicate"><i class="ri-file-copy-line"></i></button><button class="icon-btn danger-button" data-delete="' + p.id + '" title="Delete"><i class="ri-delete-bin-line"></i></button></div></td>' +
+              '<td><div class="card-actions" style="margin:0"><a class="icon-btn" href="product-form.php?id=' + p.id + '" title="Edit"><i class="ri-pencil-line"></i> Edit</a><button class="icon-btn" data-dup-prod="' + p.id + '" title="Duplicate"><i class="ri-file-copy-line"></i></button><button class="icon-btn danger-button" data-delete="' + p.id + '" title="Delete"><i class="ri-delete-bin-line"></i></button></div></td>' +
             '</tr>';
           }).join('') + '</tbody></table></div></section>');
 
-    return '<div class="page-head"><div><span class="admin-kicker">CATALOGUE</span><h2>Products (' + data.products.length + ')</h2><p>Toggle which products appear on Homepage, configure variants/SEO Meta, or open the full Product Editor.</p></div><a class="primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px" href="product-form.html"><i class="ri-add-line"></i> Add product</a></div>' +
+    return '<div class="page-head"><div><span class="admin-kicker">CATALOGUE</span><h2>Products (' + data.products.length + ')</h2><p>Toggle which products appear on Homepage, configure variants/SEO Meta, or open the full Product Editor.</p></div><a class="primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px" href="product-form.php"><i class="ri-add-line"></i> Add product</a></div>' +
       '<div class="toolbar toolbar--spread">' +
         '<div class="toolbar__left"><input type="search" placeholder="Search name, SKU, meta keyword..." value="' + filters.prodSearch + '" data-product-search><select data-category-filter><option value="">All categories</option>' + catNames().map(function (c) { return '<option' + (filters.prodCat === c ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select><select data-home-filter><option value="">All placements</option><option value="home"' + (filters.prodHome === 'home' ? ' selected' : '') + '>Shown on Homepage</option><option value="hidden"' + (filters.prodHome === 'hidden' ? ' selected' : '') + '>Hidden from Homepage</option></select></div>' +
         viewSwitchHtml('products') +
@@ -444,6 +411,7 @@
       pagerHtml('customers', pg);
   }
 
+  const defaultAboutImage = 'assets/img/about-thekua-bowl.jpg';
   function settingsView() {
     title.textContent = 'Settings';
     var st = data.settings || {};
@@ -455,7 +423,13 @@
           '<label>Store name<input name="storeName" value="' + (st.storeName || 'Gulgul Thekua') + '"></label>' +
           '<label>Order notification email<input name="email" type="email" value="' + (st.email || 'orders@gulgulthekua.com') + '"></label>' +
           '<label>Support WhatsApp / Phone<input name="phone" value="' + (st.phone || '+91 6202329580') + '"></label>' +
-          '<div class="card-actions" style="margin-top:6px;flex-wrap:wrap"><button type="submit" class="primary">Save changes</button><button type="button" class="secondary-btn" data-action="export-backup"><i class="ri-download-line"></i> JSON Backup</button><label class="secondary-btn" style="cursor:pointer"><i class="ri-upload-line"></i> Restore JSON<input type="file" accept=".json" data-action="import-backup" hidden></label><button type="button" class="reset-button" data-action="reset">Reset demo data</button></div>' +
+          '<label>About Gulgul Thekua image' +
+            '<img data-about-preview src="' + adminImage(st.aboutImage || defaultAboutImage) + '" alt="About section preview" style="display:block;width:100%;height:170px;object-fit:cover;object-position:right center;border-radius:12px;margin:10px 0">' +
+            '<input type="file" data-about-upload accept="image/jpeg,image/png,image/webp">' +
+            '<small>JPG, PNG or WebP · Up to 5 MB. Select Save changes to publish.</small>' +
+          '</label>' +
+          '<button type="button" class="mini-btn" data-about-reset>Use original image</button>' +
+          '<div class="card-actions" style="margin-top:6px;flex-wrap:wrap"><button type="submit" class="primary">Save changes</button><button type="button" class="secondary-btn" data-action="export-backup"><i class="ri-download-line"></i> JSON Backup</button><label class="secondary-btn" style="cursor:pointer"><i class="ri-upload-line"></i> Restore JSON<input type="file" accept=".json" data-action="import-backup" hidden></label><button type="button" class="reset-button" data-action="reset">Reload data</button></div>' +
         '</form>' +
         '<section class="panel">' +
           '<div class="panel-head"><div><span class="admin-kicker">HOMEPAGE VISIBILITY</span><h3>Homepage Sections (ON / OFF)</h3></div><button type="button" class="mini-btn" data-action="enable-all-sec">Turn All ON</button></div>' +
@@ -481,12 +455,12 @@
       try { history.replaceState(null, '', window.location.pathname + '#' + activeView); } catch (_) {}
     }
     document.querySelectorAll('[data-view]').forEach(function (b) { b.classList.toggle('is-active', b.dataset.view === activeView); });
-    if (activeView === 'dashboard') content.innerHTML = dashboard();
-    else if (activeView === 'products') content.innerHTML = productsView();
-    else if (activeView === 'orders') content.innerHTML = ordersView();
-    else if (activeView === 'customers') content.innerHTML = customersView();
-    else if (activeView === 'categories') content.innerHTML = categoriesView();
-    else if (activeView === 'settings') content.innerHTML = settingsView();
+    if (activeView === 'dashboard') content.innerHTML = cleanMarkup(dashboard());
+    else if (activeView === 'products') content.innerHTML = cleanMarkup(productsView());
+    else if (activeView === 'orders') content.innerHTML = cleanMarkup(ordersView());
+    else if (activeView === 'customers') content.innerHTML = cleanMarkup(customersView());
+    else if (activeView === 'categories') content.innerHTML = cleanMarkup(categoriesView());
+    else if (activeView === 'settings') content.innerHTML = cleanMarkup(settingsView());
     syncBadges();
   }
 
@@ -512,7 +486,6 @@
         '<label>Image Path / Data URL<input name="image" value="' + imgSrc + '" data-cat-imgurl></label>' +
         '<div class="modal-row2">' +
           '<label>Category Name *<input name="name" required value="' + c.name + '" placeholder="e.g. Festive Gift Boxes"></label>' +
-          '<label>URL Slug *<input name="slug" required value="' + c.slug + '" placeholder="festive-gift-boxes"></label>' +
         '</div>' +
         '<label>Short Description<input name="desc" value="' + (c.desc || '') + '" placeholder="Traditional festival batch pressed in sanjhi moulds."></label>' +
         '<div class="modal-row2">' +
@@ -569,10 +542,10 @@
       var low = data.products.filter(function (p) { return p.stock < 10; });
       var pend = allOrders().filter(function (o) { return o.status === 'Pending' || o.status === 'Processing'; });
       notifyPop.innerHTML =
-        '<div class="notify-head"><strong>Notifications</strong><button type="button" data-close-notify>&times;</button></div>' +
+        cleanMarkup('<div class="notify-head"><strong>Notifications</strong><button type="button" data-close-notify>&times;</button></div>' +
         (!low.length && !pend.length ? '<p class="empty-note">All caught up!</p>' :
           low.map(function (p) { return '<button type="button" class="notify-item" data-view-link="products"><i class="ri-error-warning-line"></i><span><b>Low Stock:</b> ' + p.name + ' (' + p.stock + ' left)</span></button>'; }).join('') +
-          pend.map(function (o) { return '<button type="button" class="notify-item" data-view-link="orders"><i class="ri-shopping-bag-line"></i><span><b>Order ' + o.id + ':</b> ' + o.customer + ' (' + o.status + ')</span></button>'; }).join(''));
+          pend.map(function (o) { return '<button type="button" class="notify-item" data-view-link="orders"><i class="ri-shopping-bag-line"></i><span><b>Order ' + o.id + ':</b> ' + o.customer + ' (' + o.status + ')</span></button>'; }).join('')));
       notifyPop.hidden = !notifyPop.hidden;
       return;
     }
@@ -586,9 +559,7 @@
     if (thBtn) {
       var hp = data.products.find(function (p) { return String(p.id) === thBtn.dataset.toggleHome; });
       if (hp) {
-        hp.showOnHome = hp.showOnHome === false;
-        save(); render('products');
-        toast(hp.name + (hp.showOnHome ? ' will show on Homepage' : ' hidden from Homepage'));
+        changeCatalog(adminRequest('products.php?id='+hp.id,'PUT',{show_on_home:!hp.showOnHome}),'products');
       }
       return;
     }
@@ -597,9 +568,7 @@
     if (tchBtn) {
       var hc = data.categories.find(function (c) { return String(c.id) === tchBtn.dataset.toggleCathome; });
       if (hc) {
-        hc.showOnHome = hc.showOnHome === false;
-        save(); render('categories');
-        toast(hc.name + (hc.showOnHome ? ' shown on Homepage' : ' hidden from Homepage'));
+        changeCatalog(adminRequest('categories.php?id='+hc.id,'PUT',{show_on_home:!hc.showOnHome}),'categories');
       }
       return;
     }
@@ -608,9 +577,8 @@
     if (restockBtn) {
       var rp = data.products.find(function (p) { return String(p.id) === restockBtn.dataset.restock; });
       if (rp) {
-        rp.stock = Number(rp.stock || 0) + 10;
-        if (rp.stock >= 10 && rp.status === 'Low stock') rp.status = 'Published';
-        save(); render(activeView); toast('+10 units added to ' + rp.name);
+        restockBtn.disabled=true;
+        changeCatalog(adminRequest('products.php?id='+rp.id,'PUT',{restock:true}),activeView);
       }
       return;
     }
@@ -623,8 +591,9 @@
         copy.id = Date.now();
         copy.name = orig.name + ' (Copy)';
         copy.slug = (orig.slug || slugify(orig.name)) + '-copy';
-        data.products.unshift(copy);
-        save(); render('products'); toast('Product duplicated');
+        copy.sku=orig.sku+'-'+copy.id;
+        copy.slug+='-'+copy.id;
+        changeCatalog(saveProduct(copy,data.categories),'products');
       }
       return;
     }
@@ -632,8 +601,7 @@
     var delBtn = e.target.closest('[data-delete]');
     if (delBtn) {
       if (confirm('Delete this product from catalogue?')) {
-        data.products = data.products.filter(function (p) { return String(p.id) !== delBtn.dataset.delete; });
-        save(); render('products'); toast('Product removed');
+        changeCatalog(adminRequest('products.php?id='+delBtn.dataset.delete,'DELETE'),'products');
       }
       return;
     }
@@ -647,8 +615,7 @@
     }
     var delCat = e.target.closest('[data-del-cat]');
     if (delCat) {
-      data.categories = data.categories.filter(function (c) { return String(c.id) !== delCat.dataset.delCat; });
-      save(); render('categories'); toast('Category removed');
+      changeCatalog(adminRequest('categories.php?id='+delCat.dataset.delCat,'DELETE'),'categories');
       return;
     }
 
@@ -661,7 +628,7 @@
         openModal(
           '<div class="modal-head"><h3>Invoice &amp; Order ' + ord.id + '</h3><button type="button" class="modal-x" data-close-modal>&times;</button></div>' +
           '<div class="invoice-box"><h4>Gulgul Thekua &bull; FSSAI 10426999000045</h4><div class="order-detail-box"><p><b>Customer:</b> ' + ord.customer + '</p><p><b>Order Date:</b> ' + ord.date + '</p><p><b>Payment Mode:</b> ' + (ord.payment || 'Online') + '</p><p><b>Items:</b> ' + ord.items + '</p><p><b>Taxable Value:</b> ' + money(ord.total - gst) + ' &bull; <b>GST (5% incl.):</b> ' + money(gst) + '</p><p><b>Grand Total:</b> ' + money(ord.total) + ' &bull; ' + statusBadge(ord.status) + '</p></div></div>' +
-          '<div class="modal-foot"><a class="secondary-btn" style="text-decoration:none" target="_blank" href="https://wa.me/916202329580?text=' + waMsg + '"><i class="ri-whatsapp-line"></i> WhatsApp Update</a><button type="button" class="secondary-btn" onclick="window.print()"><i class="ri-printer-line"></i> Print Invoice</button><button type="button" class="primary" data-close-modal>Done</button></div>'
+          '<div class="modal-foot"><a class="secondary-btn" style="text-decoration:none" target="_blank" href="https://wa.me/916202329580?text=' + waMsg + '"><i class="ri-whatsapp-line"></i> WhatsApp Update</a><button type="button" class="secondary-btn" data-print-invoice><i class="ri-printer-line"></i> Print Invoice</button><button type="button" class="primary" data-close-modal>Done</button></div>'
         );
       }
       return;
@@ -718,7 +685,7 @@
     }
 
     if (e.target.closest('[data-action="reset"]')) {
-      if (confirm('Reset all demo admin data to defaults?')) { localStorage.removeItem(KEY); data = load(); render(activeView); toast('Demo data restored'); }
+      location.reload();
     }
   });
 
@@ -730,11 +697,10 @@
     if (stSel) {
       var oid = stSel.dataset.orderStatus, nextSt = stSel.value;
       var demoOrd = data.orders.find(function (o) { return o.id === oid; });
-      if (demoOrd) { demoOrd.status = nextSt; save(); }
-      var live = safeParse(STORE_ORDERS_KEY, []);
-      var lo = live.find(function (o) { return o.id === oid; });
-      if (lo) { lo.status = nextSt; localStorage.setItem(STORE_ORDERS_KEY, JSON.stringify(live)); }
-      syncBadges(); toast('Order ' + oid + ' marked ' + nextSt);
+      if(demoOrd)storeFetch('../api/orders.php',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:demoOrd.dbId,status:nextSt})}).then(r=>{
+        if(!r.ok)throw Error();
+        demoOrd.status=nextSt;syncBadges();toast('Status updated');
+      }).catch(()=>{stSel.value=demoOrd.status;toast('Update failed');});
       return;
     }
 
@@ -753,7 +719,7 @@
 
     var catUp = e.target.closest('[data-cat-upload]');
     if (catUp && catUp.files && catUp.files[0]) {
-      compressCatImage(catUp.files[0], function (dataUrl) {
+      uploadImage(catUp.files[0], function (dataUrl) {
         var pre = document.querySelector('[data-cat-preview]');
         var inp = document.querySelector('[data-cat-imgurl]');
         if (pre) pre.src = dataUrl;
@@ -822,33 +788,49 @@
       var mOrd = allOrders().filter(function (o) { return (o.id + ' ' + o.customer + ' ' + o.items).toLowerCase().indexOf(gq) >= 0; });
       var mProd = data.products.filter(function (p) { return (p.name + ' ' + p.category + ' ' + (p.metaKeywords || '')).toLowerCase().indexOf(gq) >= 0; });
       content.innerHTML =
-        '<div class="page-head"><div><span class="admin-kicker">GLOBAL QUICK FIND</span><h2>Results for &ldquo;' + gs.value.trim() + '&rdquo;</h2><p>' + mOrd.length + ' orders &bull; ' + mProd.length + ' products matched.</p></div></div>' +
+        cleanMarkup('<div class="page-head"><div><span class="admin-kicker">GLOBAL QUICK FIND</span><h2>Results for &ldquo;' + gs.value.trim() + '&rdquo;</h2><p>' + mOrd.length + ' orders &bull; ' + mProd.length + ' products matched.</p></div></div>' +
         (mOrd.length ? '<section class="panel" style="margin-bottom:18px"><h3>Matching Orders</h3>' + mOrd.map(function (o) { return '<div class="stock-row"><span><b>' + o.id + '</b> &bull; ' + o.customer + ' (' + o.items + ')</span><button class="mini-btn" data-view-order="' + o.id + '">Invoice</button></div>'; }).join('') + '</section>' : '') +
-        (mProd.length ? '<section class="panel" style="margin-bottom:18px"><h3>Matching Products</h3>' + mProd.map(function (p) { return '<div class="stock-row"><span><b>' + p.name + '</b> (' + p.category + ')</span><a class="mini-btn" style="text-decoration:none" href="product-form.html?id=' + p.id + '">Edit</a></div>'; }).join('') + '</section>' : '') +
-        (!mOrd.length && !mProd.length ? '<section class="panel"><p class="empty-note">Nothing matched your query.</p></section>' : '');
+        (mProd.length ? '<section class="panel" style="margin-bottom:18px"><h3>Matching Products</h3>' + mProd.map(function (p) { return '<div class="stock-row"><span><b>' + p.name + '</b> (' + p.category + ')</span><a class="mini-btn" style="text-decoration:none" href="product-form.php?id=' + p.id + '">Edit</a></div>'; }).join('') + '</section>' : '') +
+        (!mOrd.length && !mProd.length ? '<section class="panel"><p class="empty-note">Nothing matched your query.</p></section>' : ''));
     }
   });
 
-  document.addEventListener('submit', function (e) {
+  document.addEventListener('change', function(e){
+    const input=e.target.closest('[data-about-upload]');
+    if(!input || !input.files.length)return;
+    const form=input.form;
+    const file=input.files[0];
+    input.disabled=true;
+    form.querySelector('[data-about-reset]').disabled=true;
+    uploadImage(file, url=>{
+      form.dataset.aboutImage=storeImage(url);
+      form.querySelector('[data-about-preview]').src=url;
+      toast('Image ready. Save changes to publish.');
+    }).finally(()=>{
+      input.disabled=false;
+      input.value='';
+      form.querySelector('[data-about-reset]').disabled=false;
+    });
+  });
+  document.addEventListener('click', function(e){
+    const reset=e.target.closest('[data-about-reset]');
+    if(!reset)return;
+    reset.form.dataset.aboutImage='';
+    reset.form.querySelector('[data-about-preview]').src=adminImage(defaultAboutImage);
+  });
+
+  document.addEventListener('submit', async function (e) {
     var catf = e.target.closest('[data-cat-form]');
     if (catf) {
       e.preventDefault();
       var fd = new FormData(catf);
       var cid = catf.dataset.catId;
       var newName = String(fd.get('name')).trim();
-      var payload = { id: cid ? Number(cid) : Date.now(), name: newName, slug: String(fd.get('slug') || slugify(newName)).trim(), icon: String(fd.get('icon')), image: String(fd.get('image') || CAT_IMG_DEFAULT).trim(), desc: String(fd.get('desc') || '').trim(), status: String(fd.get('status')), showOnHome: !!fd.get('showOnHome'), metaTitle: String(fd.get('metaTitle') || '').trim(), metaKeywords: String(fd.get('metaKeywords') || '').trim() };
-      if (cid) {
-        var old = data.categories.find(function (c) { return String(c.id) === cid; });
-        if (old && old.name !== newName) {
-          data.products.forEach(function (p) { if (p.category === old.name) p.category = newName; });
-        }
-        data.categories = data.categories.map(function (c) { return String(c.id) === cid ? payload : c; });
-        toast('Category updated');
-      } else {
-        data.categories.push(payload);
-        toast('Category added');
-      }
-      save(); closeModal(); render('categories');
+      var payload = { id: cid ? Number(cid) : Date.now(), name: newName, slug: slugify(newName), icon: String(fd.get('icon')), image: String(fd.get('image') || CAT_IMG_DEFAULT).trim(), desc: String(fd.get('desc') || '').trim(), status: String(fd.get('status')), showOnHome: !!fd.get('showOnHome'), metaTitle: String(fd.get('metaTitle') || '').trim(), metaKeywords: String(fd.get('metaKeywords') || '').trim() };
+      changeCatalog(adminRequest('categories.php'+(cid?'?id='+cid:''),cid?'PUT':'POST',{
+        ...payload,image_url:storeImage(payload.image),description:payload.desc,show_on_home:payload.showOnHome,
+        meta_title:payload.metaTitle,meta_keywords:payload.metaKeywords
+      }),'categories');
       return;
     }
 
@@ -865,9 +847,16 @@
     if (sf) {
       e.preventDefault();
       var sfd = new FormData(sf);
-      var prevSections = (data.settings && data.settings.homeSections) || {};
-      data.settings = { storeName: String(sfd.get('storeName')), email: String(sfd.get('email')), phone: String(sfd.get('phone')), homeSections: prevSections };
-      save(); toast('Settings saved');
+      const changes=Object.fromEntries(sfd);
+      if(sf.dataset.aboutImage!==undefined)changes.aboutImage=sf.dataset.aboutImage;
+      const submit=sf.querySelector('[type=submit]');
+      submit.disabled=true;
+      try{
+        await adminRequest('settings.php','PUT',changes);
+        Object.assign(data.settings,changes);
+        toast('Settings saved');
+      }catch(error){alert(error.message)}
+      finally{submit.disabled=false}
       return;
     }
 
@@ -887,3 +876,4 @@
   var validViews = ['dashboard', 'products', 'orders', 'customers', 'categories', 'settings'];
   render(validViews.indexOf(initHash) >= 0 ? initHash : 'dashboard', true);
 }());
+document.addEventListener('click', e=>{if(e.target.closest('[data-print-invoice]'))window.print()});

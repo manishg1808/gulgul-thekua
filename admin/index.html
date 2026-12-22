@@ -3,17 +3,13 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Admin Dashboard | Gulgul Thekua</title>
-  <script>
-    if (/\/admin$/i.test(location.pathname)) {
-      var b = document.createElement('base');
-      b.href = location.pathname + '/';
-      document.head.appendChild(b);
-    }
-  </script>
+  <script src="assets/base.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/vendor/remixicon/remixicon.css">
   <link rel="stylesheet" href="assets/admin.css?v=20261217n"><link rel="stylesheet" href="assets/admin-enhance.css?v=20261217n">
+  <script src="../assets/js/vendor/purify.min.js"></script>
+  <script src="../assets/js/security.js"></script>
 </head>
 <body>
   <div class="admin-app">
@@ -27,7 +23,7 @@
         <button class="admin-nav__item" data-view="categories"><i class="ri-price-tag-3-line"></i><span>Categories</span></button>
         <button class="admin-nav__item" data-view="settings"><i class="ri-settings-4-line"></i><span>Settings</span></button>
       </nav>
-      <div class="admin-sidebar__foot"><span class="status-dot"></span> Live Store Sync<br><small>LocalStorage + Storefront</small></div>
+      <div class="admin-sidebar__foot"><span class="status-dot"></span> Live Store Sync<br><small>Database catalogue</small></div>
     </aside>
     <main class="admin-main">
       <header class="admin-topbar">
@@ -41,6 +37,7 @@
           </div>
           <a href="../shop.html" class="view-store"><i class="ri-store-2-line"></i> Shop</a>
           <a href="../index.html" class="view-store">View store ↗</a>
+          <a href="password.php" class="secondary-btn">Password</a>
           <button class="admin-avatar" data-view-link="settings" aria-label="Admin profile">GT</button>
         </div>
       </header>
@@ -49,8 +46,9 @@
   </div>
   <div class="admin-modal-wrap" data-modal-wrap hidden></div>
   <div class="admin-toast" data-toast role="status"></div>
+  <script src="assets/catalog-api.js"></script>
   <script src="assets/admin-data.js?v=20261217n"></script>
-  <script src="assets/admin.js?v=20261221a"></script>
+  <script src="assets/admin.js?v=about1"></script>
   <script src="assets/admin-enhance.js?v=20261217n"></script>
 </body>
 </html>

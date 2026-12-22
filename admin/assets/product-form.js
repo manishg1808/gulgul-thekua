@@ -36,31 +36,7 @@
     return String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   }
 
-  function compressImage(file, cb) {
-    var reader = new FileReader();
-    reader.onload = function (ev) {
-      var img = new Image();
-      img.onload = function () {
-        var max = 820;
-        var w = img.width, h = img.height;
-        if (w > max || h > max) {
-          if (w >= h) { h = Math.round((h * max) / w); w = max; }
-          else { w = Math.round((w * max) / h); h = max; }
-        }
-        var canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        var mime = (file.type === 'image/png') ? 'image/webp' : 'image/jpeg';
-        cb(canvas.toDataURL(mime, 0.84));
-      };
-      img.onerror = function () { cb(ev.target.result); };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function init() {
+  async function init() {
     var root = document.querySelector('[data-pf-root]');
     var titleEl = document.querySelector('[data-pf-title]');
     if (!root) return;
@@ -68,7 +44,7 @@
     var menuBtn = document.querySelector('[data-menu]');
     if (menuBtn) menuBtn.onclick = function () { document.querySelector('[data-sidebar]').classList.toggle('is-open'); };
 
-    var data = loadData();
+    var data = await loadCatalog();
     var cats = (data.categories || []).map(function (c) { return typeof c === 'string' ? c : c.name; });
     var editId = new URLSearchParams(window.location.search).get('id');
     var existing = editId ? (data.products || []).find(function (p) { return String(p.id) === String(editId); }) : null;
@@ -110,7 +86,7 @@
     if (existing) titleEl.textContent = 'Edit: ' + existing.name;
 
     root.innerHTML =
-      '<div class="page-head"><div><span class="admin-kicker">' + (existing ? 'EDIT PRODUCT' : 'NEW CATALOGUE ITEM') + '</span><h2>' + (existing ? existing.name : 'Add New Product') + '</h2><p>Configure complete frontend product details, pack variants, gallery photos, homepage placement, and SEO Meta tags.</p></div>' +
+      cleanMarkup('<div class="page-head"><div><span class="admin-kicker">' + (existing ? 'EDIT PRODUCT' : 'NEW CATALOGUE ITEM') + '</span><h2>' + (existing ? existing.name : 'Add New Product') + '</h2><p>Configure complete frontend product details, pack variants, gallery photos, homepage placement, and SEO Meta tags.</p></div>' +
       (existing && existing.slug ? '<a class="secondary-btn" style="text-decoration:none" target="_blank" href="../product.html?slug=' + existing.slug + '"><i class="ri-external-link-line"></i> Preview Product Page</a>' : '') +
       '</div>' +
       '<form class="pf-layout" data-pf-form>' +
@@ -177,7 +153,7 @@
               '</label>' +
               '<label>Visibility Status<select name="status">' + ['Published', 'Draft', 'Low stock', 'Out of stock'].map(function (s) { return '<option' + (p.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label>' +
               '<button type="submit" class="primary" style="width:100%"><i class="ri-save-3-line"></i> ' + (existing ? 'Update Product' : 'Publish Product') + '</button>' +
-              '<a href="index.html#products" class="secondary-btn" style="justify-content:center;text-decoration:none">Cancel</a>' +
+              '<a href="index.php#products" class="secondary-btn" style="justify-content:center;text-decoration:none">Cancel</a>' +
             '</div>' +
           '</section>' +
 
@@ -199,7 +175,7 @@
             '</div>' +
           '</section>' +
         '</aside>' +
-      '</form>';
+      '</form>');
 
     var form = root.querySelector('[data-pf-form]');
     var varListEl = form.querySelector('[data-var-list]');
@@ -221,7 +197,7 @@
 
     function renderThumbs() {
       var slots = slotInputs();
-      thumbsEl.innerHTML = slots.map(function (inp, idx) {
+      thumbsEl.innerHTML = cleanMarkup(slots.map(function (inp, idx) {
         var val = (inp && inp.value || '').trim();
         return '<div class="pf-thumb">' +
           (val ? '<img src="' + val + '" data-thumb-pick="' + idx + '" alt="Slot ' + (idx + 1) + '">' : '<span class="pf-thumb__empty">Slot ' + (idx + 1) + '</span>') +
@@ -230,7 +206,7 @@
             (val ? '<button type="button" data-slot-clear="' + idx + '" title="Remove"><i class="ri-close-line"></i></button>' : '') +
           '</div>' +
         '</div>';
-      }).join('');
+      }).join(''));
       if (imgUrl && imgUrl.value) imgPre.src = imgUrl.value;
     }
 
@@ -244,10 +220,10 @@
         var targetSlot = idx;
         if (typeof startSlot !== 'number') {
           var emptyIdx = slots.findIndex(function (s) { return !(s && s.value.trim()); });
-          targetSlot = emptyIdx >= 0 ? emptyIdx : (idx % 3);
+          targetSlot = (Math.max(0,emptyIdx)+idx)%3;
         }
         (function (sIdx) {
-          compressImage(file, function (dataUrl) {
+          uploadImage(file, function (dataUrl) {
             if (slots[sIdx]) slots[sIdx].value = dataUrl;
             imgPre.src = dataUrl;
             renderThumbs();
@@ -294,14 +270,14 @@
     renderThumbs();
 
     function renderVariants() {
-      varListEl.innerHTML = variants.map(function (v, idx) {
+      varListEl.innerHTML = cleanMarkup(variants.map(function (v, idx) {
         return '<div class="var-row">' +
           '<input type="text" placeholder="Pack Size (e.g. 400g Jar)" value="' + v.label + '" data-v-lbl="' + idx + '" required>' +
           '<input type="number" placeholder="Price ₹" value="' + v.price + '" min="1" data-v-price="' + idx + '" required>' +
           '<input type="number" placeholder="MRP ₹" value="' + v.mrp + '" min="1" data-v-mrp="' + idx + '" required>' +
           (variants.length > 1 ? '<button type="button" class="icon-btn danger-button" data-v-del="' + idx + '" title="Remove Variant"><i class="ri-delete-bin-line"></i></button>' : '<span></span>') +
         '</div>';
-      }).join('');
+      }).join(''));
     }
 
     varListEl.addEventListener('input', function (e) {
@@ -320,7 +296,7 @@
 
     function renderKeywords() {
       var list = String(mkIn.value || '').split(',').map(function (k) { return k.trim(); }).filter(Boolean);
-      form.querySelector('[data-kw-pills]').innerHTML = list.map(function (k) { return '<span class="kw-pill">' + k + '</span>'; }).join('');
+      form.querySelector('[data-kw-pills]').innerHTML = cleanMarkup(list.map(function (k) { return '<span class="kw-pill">' + k + '</span>'; }).join(''));
     }
 
     function updateSeo() {
@@ -344,7 +320,7 @@
     renderKeywords();
     updateSeo();
 
-    form.addEventListener('submit', function (e) {
+    form.addEventListener('submit', async function (e) {
       e.preventDefault();
       var fd = new FormData(form);
       var imgs = [fd.get('img1'), fd.get('img2'), fd.get('img3')].map(function (u) { return String(u || '').trim(); }).filter(Boolean);
@@ -376,14 +352,10 @@
         metaDesc: String(fd.get('metaDesc') || '').trim()
       };
 
-      if (existing) {
-        data.products = data.products.map(function (x) { return String(x.id) === String(existing.id) ? item : x; });
-      } else {
-        data.products.unshift(item);
-      }
-      localStorage.setItem(KEY, JSON.stringify(data));
+      try{await saveProduct(item,data.categories,existing?.id)}
+      catch(error){toast(error.message);return;}
       toast(existing ? 'Product updated!' : 'New product published!');
-      setTimeout(function () { window.location.href = 'index.html#products'; }, 450);
+      setTimeout(function () { window.location.href = 'index.php#products'; }, 450);
     });
   }
 
