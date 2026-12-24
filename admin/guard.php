@@ -1,7 +1,7 @@
 <?php
 require __DIR__.'/../api/config.php';
 header('Content-Type: text/html; charset=utf-8');
-if (empty($_SESSION['user']) || ($_SESSION['user']['role'] ?? '') !== 'admin') {
+if (empty($_SESSION['admin_user']) || ($_SESSION['admin_user']['role'] ?? '') !== 'admin') {
     header('Location: login.php');
     exit;
 }

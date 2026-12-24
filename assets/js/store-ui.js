@@ -31,8 +31,8 @@ async function syncLists(user){
   await storeWrites;
 }
 /* Active Storefront UI: Cart Drawer, Wishlist Drawer, Quick View & Login/Profile Modal */
-window.storeReady = storeFetch('api/bootstrap.php',{cache:'no-store'}).then(async response=>{
-  if(!response.ok) throw Error('Catalogue unavailable');
+window.storeReady = (window.catalogRequest || storeFetch('api/bootstrap.php',{cache:'no-store'})).then(async response=>{
+  if(!response?.ok) throw Error('Catalogue unavailable');
   const data=await response.json();
   localStorage.setItem('gulgul_user_v1',JSON.stringify(data.user));
   await syncLists(data.user);
@@ -45,7 +45,20 @@ window.storeReady = storeFetch('api/bootstrap.php',{cache:'no-store'}).then(asyn
   }));
   data.categories.forEach(c=>Object.assign(c,{image:c.image_url,desc:c.description,showOnHome:!!Number(c.show_on_home)}));
   return data;
-}).catch(()=>{alert('Store unavailable. Please reload.');return null});
+}).catch(()=>{
+  const notice=document.createElement('div');
+  notice.setAttribute('role','alert');
+  notice.style.cssText='position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);z-index:99999;background:#432313;color:white;padding:12px 18px;border-radius:12px;width:max-content;max-width:94vw';
+  notice.textContent='Could not load the store. ';
+  const retry=document.createElement('button');
+  retry.type='button';
+  retry.textContent='Try again';
+  retry.style.cssText='color:inherit;text-decoration:underline;cursor:pointer';
+  retry.onclick=()=>location.reload();
+  notice.append(retry);
+  document.body.append(notice);
+  return null;
+});
 (function () {
   'use strict';
 

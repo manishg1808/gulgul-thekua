@@ -11,7 +11,7 @@ if($action==='logout'){
     endSession();
     out(['ok'=>true]);
 }
-if(!in_array($action,['login','register','password'],true))out([],400);
+if(!in_array($action,['login','register'],true))out([],400);
 function reserveAttempt($db,$key,$max){
     $key=hash('sha256',$key);
     $db->prepare('INSERT INTO login_limits(bucket) VALUES(?) ON DUPLICATE KEY UPDATE
@@ -30,18 +30,6 @@ $ip=$_SERVER['REMOTE_ADDR'];
 $password=$d['password']??'';
 if(!is_string($password)||strlen($password)>72||str_contains($password,chr(0)))out(['error'=>'Invalid password'],422);
 $ipKey=reserveAttempt($db,'ip:'.$ip,60);
-if($action==='password'){
-    $admin=auth(true);
-    $new=$d['newPassword']??'';
-    if(!is_string($new)||strlen($new)<14||strlen($new)>72||$new===$password)out(['error'=>'Choose a different password of 14–72 bytes.'],422);
-    reserveAttempt($db,'change:'.$admin['id'],6);
-    $q=$db->prepare('SELECT password_hash FROM users WHERE id=? AND role="admin"');
-    $q->execute([$admin['id']]);
-    if(!password_verify($password,$q->fetchColumn()))out(['error'=>'Incorrect current password'],401);
-    $db->prepare('UPDATE users SET password_hash=? WHERE id=?')->execute([password_hash($new,PASSWORD_DEFAULT),$admin['id']]);
-    endSession();
-    out(['ok'=>true]);
-}
 $phone=phoneKey($d['phone']??'');
 $email=trim($d['email']??'');
 if($action==='register'){
@@ -66,13 +54,19 @@ if($action==='register'){
 $u=$q->fetch();
 $key=reserveAttempt($db,'login:'.($u['id']??strtolower($contact)),6);
 if(!$u||!password_verify($password,$u['password_hash']))out(['error'=>'Invalid credentials'],401);
-if($u['role']==='admin' && strlen($password)<14 && !in_array($ip,['127.0.0.1','::1'],true))
-    out(['error'=>'Update the admin password locally before remote access.'],403);
 $db->prepare('DELETE FROM login_limits WHERE bucket=?')->execute([$key]);
 $db->prepare('UPDATE users SET last_login_at=NOW() WHERE id=?')->execute([$u['id']]);
 $db->prepare('UPDATE login_limits SET attempts=GREATEST(0,attempts-1) WHERE bucket=?')->execute([$ipKey]);
 session_regenerate_id(true);
-$_SESSION=['start'=>time(),'csrf'=>bin2hex(random_bytes(32)),'version'=>hash('sha256',$u['password_hash'])];
+$_SESSION=['start'=>time(),'csrf'=>bin2hex(random_bytes(32))];
+$passwordVersion=hash('sha256',$u['password_hash']);
 unset($u['password_hash']);
-$_SESSION['user']=$u;
+if ($u['role'] === 'admin') {
+    $_SESSION['admin_user']=$u;
+    $_SESSION['admin_version']=$passwordVersion;
+} else {
+    $_SESSION['user']=$u;
+    $_SESSION['version']=$passwordVersion;
+}
 out($u);
+

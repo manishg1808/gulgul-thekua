@@ -1,5 +1,10 @@
 Options -Indexes
 RewriteEngine On
+DirectoryIndex index.php index.html
+# Make the admin entry point work on hosts that do not automatically resolve
+# a directory URL to its PHP index file.
+RewriteRule ^admin$ admin/ [R=302,L]
+RewriteRule ^admin/$ admin/index.php [END]
 RewriteRule (^|/)\.git(/|$) - [F,L,NC]
 <FilesMatch "(?i)^\.env(?:\..*)?$|\.sql(?:\..*)?$">
     Require all denied

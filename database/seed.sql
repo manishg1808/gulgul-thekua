@@ -1,4 +1,4 @@
-USE thekuaa;
+-- Select the store database before importing this file.
 SET NAMES utf8mb4;
 START TRANSACTION;
 UPDATE categories SET name='Atta Thekua',slug='atta-thekua',icon='ri-plant-line',image_url='assest/Gur Thekua Images/Gur Thekua Images/Gur Thekua - 200GM - Pouch/01.png',description='Chakki whole wheat & organic gur thekua in pure desi ghee.',status='Active',show_on_home=1,meta_title='Atta Thekua Online | Gulgul Thekua',meta_keywords='atta thekua, whole wheat thekua, gur thekua' WHERE slug='gur-thekua';

@@ -2,9 +2,11 @@
 ini_set('display_errors','0');
 ini_set('session.use_strict_mode','1');
 ini_set('session.use_only_cookies','1');
-session_name('GULGULSID');
-$secure=!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off';
 $path=rtrim(str_replace('\\','/',dirname($_SERVER['SCRIPT_NAME'],2)),'/').'/';
+// Isolate installations and ignore legacy cookies saved at multiple paths.
+session_name('GULGULSID2'.substr(hash('sha256',$path),0,12));
+$secure=(!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off') ||
+    (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
 session_set_cookie_params(['path'=>$path,'secure'=>$secure,'httponly'=>true,'samesite'=>'Lax']);
 session_start();
 header('Cache-Control: private, no-store');

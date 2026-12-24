@@ -1,8 +1,8 @@
 <?php require __DIR__.'/config.php';
 $method=$_SERVER['REQUEST_METHOD'];
 if($method==='GET'){
-    $u=auth();
-    $admin=$u['role']==='admin' && isset($_GET['admin']);
+    $admin=isset($_GET['admin']);
+    $u=auth($admin);
     $s=$db->prepare("SELECT o.*,(SELECT GROUP_CONCAT(CONCAT(product_name,' ',variant_label,' x',quantity) SEPARATOR ', ') FROM order_items WHERE order_id=o.id) items FROM orders o ".($admin?'':'WHERE user_id=?')." ORDER BY o.id DESC");
     $s->execute($admin?[]:[$u['id']]);
     out($s->fetchAll());
