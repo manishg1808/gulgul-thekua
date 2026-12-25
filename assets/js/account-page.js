@@ -87,7 +87,7 @@
               (errMsg ? '<div class="ttc-auth__err" role="alert">' + errMsg + '</div>' : '') +
               (isReg
                 ? '<form class="ttc-auth__form" data-acc-form="register">' +
-                    '<label>Full Name<input type="text" name="name" required placeholder="e.g. Manish Kumar"></label>' +
+                    '<label>Full Name<input type="text" name="full_name" autocomplete="name" required placeholder="e.g. Manish Kumar"></label>' +
                     '<div class="ttc-auth__row2">' +
                       '<label>Mobile Number<input type="tel" name="phone" required placeholder="+91 98765 43210"></label>' +
                       '<label>Email Address<input type="email" name="email" required placeholder="you@example.com"></label>' +
@@ -292,7 +292,7 @@
         var mode = authForm.getAttribute('data-acc-form');
 
         if (mode === 'register') {
-          var name = String(fd.get('name') || '').trim();
+          var name = String(fd.get('full_name') || '').trim();
           var phone = String(fd.get('phone') || '').trim();
           var email = String(fd.get('email') || '').trim().toLowerCase();
           var pw = String(fd.get('password') || '');

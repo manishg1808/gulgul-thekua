@@ -10,7 +10,7 @@ if($method==='GET'){
 if($method==='PATCH'){$u=auth(true);$d=body();if(!in_array($d['status']??'',['Pending','Confirmed','Processing','Packed','Shipped','Delivered','Cancelled'],true))out(['error'=>'Invalid status'],422);$s=$db->prepare('UPDATE orders SET status=? WHERE id=?');$s->execute([$d['status'],(int)($d['id']??0)]);out(['ok'=>$s->rowCount()>0]);}
 if($method!=='POST')out(['error'=>'Method not allowed'],405);
 $d=body();$items=$d['items']??[];$addr=$d['address']??[];if(!$items||empty($addr['name'])||empty($addr['phone'])||empty($addr['house'])||empty($addr['city'])||empty($addr['pincode']))out(['error'=>'Items and full delivery address required'],422);
-$payment=$d['payment']??'COD';if(!in_array($payment,['UPI','Card','NetBanking','COD','Cash'],true))out(['error'=>'Invalid payment'],422);
+$payment=$d['payment']??'COD';if($payment!=='COD')out(['error'=>'Cash on Delivery is the only available payment method.'],422);
 $speed=$d['deliverySpeed']??'standard';if(!in_array($speed,['standard','express'],true))out(['error'=>'Invalid delivery speed'],422);
 $coupon=strtoupper(trim($d['coupon']??$d['coupon_code']??''));
 if(!in_array($coupon,['','GULGUL10','FIRST50'],true))out(['error'=>'Invalid coupon'],422);

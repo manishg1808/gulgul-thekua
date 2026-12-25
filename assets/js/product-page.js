@@ -1,4 +1,4 @@
-/* Product Details Page: Gallery, Variants, Tabs, Related Products & Checkout Modal */
+/* Product Details Page: Gallery, Variants, Tabs, Related Products */
 (function () {
   'use strict';
 
@@ -88,26 +88,7 @@
               '<span class="ttc-pd__relbtn">VIEW PRODUCT</span>' +
             '</a>';
           }).join('') + '</div>' +
-        '</section>' +
-
-        '<div class="ttc-co-backdrop" data-co-close hidden></div>' +
-        '<div class="ttc-co-modal" data-co-modal hidden role="dialog" aria-modal="true" aria-labelledby="ttc-co-title">' +
-          '<button type="button" class="ttc-ui-x ttc-modal__x" data-co-close aria-label="Close">&times;</button>' +
-          '<span class="ttc-pd__cat">Express Checkout</span>' +
-          '<h2 id="ttc-co-title">Complete Your Order</h2>' +
-          '<p class="ttc-pd__co-sum" data-co-sum>' + prod.name + ' (' + v.label + ') &times; ' + qty + ' = <strong>&#8377;' + (v.price * qty) + '</strong></p>' +
-          '<form class="ttc-pd__form" data-co-form>' +
-            '<label>Full Name<input type="text" name="name" required placeholder="Your full name"></label>' +
-            '<label>Mobile Number<input type="tel" name="phone" required placeholder="+91 98765 43210"></label>' +
-            '<label>Email Address<input type="email" name="email" required placeholder="you@example.com"></label>' +
-            '<label class="ttc-pd__full">Delivery Address<input type="text" name="address" required placeholder="House No., Street, Landmark"></label>' +
-            '<label>City<input type="text" name="city" required placeholder="e.g. Patna"></label>' +
-            '<label>Pincode<input type="text" name="pincode" required placeholder="e.g. 800001"></label>' +
-            '<label class="ttc-pd__full">Payment Method<select name="payment"><option value="UPI / QR">UPI / GPay / PhonePe</option><option value="Cash on Delivery">Cash on Delivery (COD)</option><option value="Card">Debit / Credit Card</option></select></label>' +
-            '<div class="ttc-pd__co-submit"><button type="submit" class="ttc-msp__btn">PLACE ORDER &mdash; &#8377;<span data-co-total>' + (v.price * qty) + '</span></button></div>' +
-          '</form>' +
-          '<div class="ttc-pd__confirm" data-co-confirm hidden></div>' +
-        '</div>');
+        '</section>');
     }
 
     render();
@@ -175,12 +156,6 @@
         return;
       }
 
-      if (e.target.closest('[data-co-close]')) {
-        root.querySelector('.ttc-co-backdrop').hidden = true;
-        root.querySelector('[data-co-modal]').hidden = true;
-        return;
-      }
-
       if (e.target.closest('[data-pd-wish]')) {
         var vW = prod.variants[selVar];
         var wish = [];
@@ -207,32 +182,9 @@
     });
 
     function updateSummary() {
-      var v = prod.variants[selVar];
       var qEl = root.querySelector('[data-pd-qty]');
-      var sumEl = root.querySelector('[data-co-sum]');
-      var totEl = root.querySelector('[data-co-total]');
       if (qEl) qEl.textContent = String(qty);
-      if (sumEl) sumEl.innerHTML = cleanMarkup(prod.name + ' (' + v.label + ') &times; ' + qty + ' = <strong>&#8377;' + (v.price * qty) + '</strong>');
-      if (totEl) totEl.textContent = String(v.price * qty);
     }
-
-    root.addEventListener('submit', function (e) {
-      var form = e.target.closest('[data-co-form]');
-      if (!form) return;
-      e.preventDefault();
-      var fd = new FormData(form);
-      var v = prod.variants[selVar];
-      var oid = 'GUL-' + Math.floor(100000 + Math.random() * 900000);
-      var conf = root.querySelector('[data-co-confirm]');
-      form.hidden = true;
-      if (conf) {
-        conf.hidden = false;
-        conf.innerHTML =
-          cleanMarkup('<h3>Order Confirmed! (' + oid + ')</h3>' +
-          '<p>Thank you, <strong>' + fd.get('name') + '</strong>! Your fresh batch of <strong>' + prod.name + ' (' + v.label + ') &times; ' + qty + '</strong> (&#8377;' + (v.price * qty) + ' via ' + fd.get('payment') + ') will be prepared and shipped to ' + fd.get('address') + ', ' + fd.get('city') + ' - ' + fd.get('pincode') + '.</p>' +
-          '<a class="ttc-msp__btn" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 20px;height:40px;" target="_blank" href="https://wa.me/916202329580?text=Order%20' + oid + '%20-%20' + encodeURIComponent(prod.name + ' (' + v.label + ') x' + qty + ' = Rs.' + (v.price * qty)) + '">Confirm on WhatsApp &rarr;</a>');
-      }
-    });
   }
 
   if (document.readyState === 'loading') {

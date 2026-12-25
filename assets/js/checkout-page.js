@@ -4,7 +4,7 @@
 
   var CART_KEY = 'gulgul_cart_v1';
   var BUYNOW_KEY = 'gulgul_buynow_v1';
-  var ADDR_KEY = 'gulgul_addr_v1';
+  var RECEIPT_KEY = 'gulgul_order_receipt';
 
   var STATES = [
     'Bihar', 'Delhi', 'Maharashtra', 'Uttar Pradesh', 'Karnataka', 'West Bengal',
@@ -19,7 +19,31 @@
     try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {}
   }
 
+  function renderReceipt(root, receipt) {
+    if (!receipt || !/^GUL-[A-F0-9]{10}$/.test(receipt.code) || !Number.isFinite(receipt.total)) return;
+
+    const amount = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(receipt.total);
+    root.innerHTML = cleanMarkup('<section class="ttc-co__success" aria-labelledby="order-confirmed">' +
+      '<span class="ttc-co__success-ico" aria-hidden="true">&#10003;</span>' +
+      '<h1 id="order-confirmed">Thank you! Your order is confirmed.</h1>' +
+      '<p class="ttc-co__oid">Order ID: <strong>' + receipt.code + '</strong></p>' +
+      '<div class="ttc-co__success-box">' +
+        '<div><h4>Pay on delivery</h4><p><strong>' + amount + '</strong> &middot; Cash on Delivery</p></div>' +
+        '<div><h4>Estimated delivery</h4><p>' + (receipt.express ? '1&ndash;2 days (Express)' : '3&ndash;5 days (Standard)') + '</p></div>' +
+      '</div>' +
+      '<div class="ttc-co__success-btns"><a class="ttc-co__backbtn" href="shop.html">Continue Shopping</a></div>' +
+    '</section>');
+    root.querySelector('h1').setAttribute('tabindex', '-1');
+    root.querySelector('h1').focus();
+  }
+
   async function init() {
+    const receiptRoot = document.querySelector('[data-order-receipt]');
+    if (receiptRoot) {
+      try { renderReceipt(receiptRoot, JSON.parse(sessionStorage.getItem(RECEIPT_KEY))); } catch (_) {}
+      return;
+    }
+
     var root = document.querySelector('[data-checkout-root]');
     if (!root) return;
 
@@ -40,12 +64,11 @@
     if(catalog.user){
       const profile=await storeFetch('api/account.php').then(r=>r.json());
       const addr=profile.addresses?.[0]||{};
-      Object.assign(savedAddr,profile.user,addr,{name:addr.recipient_name||profile.user.name,addrType:addr.addr_type,altPhone:addr.alt_phone});
+      Object.assign(savedAddr,profile.user,addr,{recipient_name:addr.recipient_name||profile.user.name,addrType:addr.addr_type,altPhone:addr.alt_phone});
     }
     var deliverySpeed = 'standard';
     var giftWrap = false;
     var giftNote = '';
-    var payMethod = 'UPI';
 
     function calcTotals() {
       var subtotal = 0;
@@ -78,7 +101,7 @@
             '<section class="ttc-co__card">' +
               '<div class="ttc-co__cardhead"><span class="ttc-co__stepnum">1</span><h2>Delivery Address</h2></div>' +
               '<div class="ttc-co__fields">' +
-                '<label>Full name *<input type="text" name="name" required value="' + escape(savedAddr.name) + '" placeholder="e.g. Manish Kumar"></label>' +
+                '<label>Full name *<input type="text" name="recipient_name" autocomplete="name" required value="' + escape(savedAddr.recipient_name) + '" placeholder="e.g. Manish Kumar"></label>' +
                 '<label>10-Digit Mobile Number *<input type="tel" name="phone" required pattern="[0-9+\\s-]{10,15}" value="' + escape(savedAddr.phone) + '" placeholder="+91 98765 43210"></label>' +
                 '<label>Email address *<input type="email" name="email" required value="' + escape(savedAddr.email) + '" placeholder="you@example.com"></label>' +
                 '<label>Pincode (6 digits) *<input type="text" name="pincode" required maxlength="6" value="' + escape(savedAddr.pincode) + '" placeholder="e.g. 800001"></label>' +
@@ -110,10 +133,7 @@
             '<section class="ttc-co__card">' +
               '<div class="ttc-co__cardhead"><span class="ttc-co__stepnum">3</span><h2>Payment Method</h2></div>' +
               '<div class="ttc-co__radiolist">' +
-                '<label class="ttc-co__radio"><input type="radio" name="payMethod" value="UPI"' + (payMethod === 'UPI' ? ' checked' : '') + '><div><strong>UPI</strong></div></label>' +
-                '<label class="ttc-co__radio"><input type="radio" name="payMethod" value="Card"' + (payMethod === 'Card' ? ' checked' : '') + '><div><strong>Credit or debit card</strong></div></label>' +
-                '<label class="ttc-co__radio"><input type="radio" name="payMethod" value="NetBanking"' + (payMethod === 'NetBanking' ? ' checked' : '') + '><div><strong>Net Banking</strong></div></label>' +
-                '<label class="ttc-co__radio"><input type="radio" name="payMethod" value="COD"' + (payMethod === 'COD' ? ' checked' : '') + '><div><strong>Cash on delivery</strong></div></label>' +
+                '<div class="ttc-co__radio"><div><strong>Cash on Delivery (COD)</strong><span>Pay when your order arrives.</span></div></div>' +
               '</div>' +
             '</section>' +
           '</div>' +
@@ -163,8 +183,6 @@
       if (e.target.name === 'deliverySpeed') {
         deliverySpeed = e.target.value;
         render();
-      } else if (e.target.name === 'payMethod') {
-        payMethod = e.target.value;
       } else if (e.target.hasAttribute('data-gift-toggle')) {
         giftWrap = e.target.checked;
         var noteEl = root.querySelector('[data-gift-note]');
@@ -182,7 +200,7 @@
       e.preventDefault();
       var fd = new FormData(form);
       var addr = {
-        name: String(fd.get('name') || ''),
+        name: String(fd.get('recipient_name') || '').trim(),
         phone: String(fd.get('phone') || ''),
         altPhone: String(fd.get('altPhone') || ''),
         email: String(fd.get('email') || ''),
@@ -200,31 +218,23 @@
       submit.disabled=true;
       var response, placed;
       try {
-        response = await storeFetch('api/orders.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: items, address: addr, buyNow:isBuyNow, requestId, payment: payMethod, deliverySpeed: deliverySpeed, giftWrap: giftWrap, giftNote: giftNote }) });
+        response = await storeFetch('api/orders.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: items, address: addr, buyNow:isBuyNow, requestId, payment: 'COD', deliverySpeed: deliverySpeed, giftWrap: giftWrap, giftNote: giftNote }) });
         placed = await response.json();
         if (!response.ok) throw new Error(placed.error || 'Order failed');
+        if (!placed || !/^GUL-[A-F0-9]{10}$/.test(placed.order_code) || !Number.isFinite(placed.total)) {
+          throw new Error('Order confirmation could not be loaded. Please retry.');
+        }
       } catch (error) { busy=false; submit.disabled=false; alert(error.message); return; }
       save(isBuyNow?BUYNOW_KEY:CART_KEY, []);
       if(!isBuyNow)document.querySelectorAll('.custom-cart-count').forEach(el=>el.textContent='0');
 
-      var t = calcTotals();
-      t.grand = placed.total;
-      var oid = placed.order_code;
-      var itemLines = items.map(function (it) { return it.name + ' x' + (it.qty || 1); }).join(', ');
-      root.innerHTML =
-        cleanMarkup('<div class="ttc-co__success">' +
-          '<span class="ttc-co__success-ico">&#10003;</span>' +
-          '<h1>Order Placed Successfully!</h1>' +
-          '<p class="ttc-co__oid">Order ID: <strong>' + oid + '</strong> &middot; Payment: <strong>' + payMethod + '</strong> &middot; Total: <strong>&#8377;' + t.grand + '</strong></p>' +
-          '<div class="ttc-co__success-box">' +
-            '<div><h4>Delivering To (' + addr.addrType + ')</h4><p>' + addr.name + ', ' + addr.house + ', ' + addr.area + (addr.landmark ? ', ' + addr.landmark : '') + ', ' + addr.city + ', ' + addr.state + ' - ' + addr.pincode + '<br>Phone: ' + addr.phone + '</p></div>' +
-            '<div><h4>Items Ordered</h4><p>' + itemLines + '<br><em>Estimated Delivery: ' + (deliverySpeed === 'express' ? '1–2 Days (Express)' : '3–5 Days (Free Standard)') + '</em></p></div>' +
-          '</div>' +
-          '<div class="ttc-co__success-btns">' +
-            '<a class="ttc-msp__btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:0 24px;" target="_blank" href="https://wa.me/916202329580?text=' + encodeURIComponent('New Order ' + oid + ' (' + payMethod + ' - Rs.' + t.grand + ')\nItems: ' + itemLines + '\nDeliver to: ' + addr.name + ', ' + addr.house + ', ' + addr.area + ', ' + addr.city + ' - ' + addr.pincode + ' (' + addr.phone + ')') + '">Confirm on WhatsApp &rarr;</a>' +
-            '<a class="ttc-co__backbtn" href="index.html">Continue Shopping</a>' +
-          '</div>' +
-        '</div>');
+      const receipt = { code: placed.order_code, total: placed.total, express: deliverySpeed === 'express' };
+      try {
+        sessionStorage.setItem(RECEIPT_KEY, JSON.stringify(receipt));
+        window.location.replace('thank-you.html');
+      } catch (_) {
+        renderReceipt(root, receipt);
+      }
     });
   }
 
