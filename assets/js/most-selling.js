@@ -101,6 +101,24 @@
     }
   }
 
+  function syncHandpickImages(){
+    const section=document.getElementById('handpick-items');
+    if(!section)return;
+
+    const products=new Map(catalog.products.map(product=>[product.slug,product]));
+    for(const card of section.querySelectorAll('[data-handpick-product]')){
+      const product=products.get(card.dataset.handpickProduct);
+      const image=card.querySelector('img');
+      if(!product?.image){
+        if(card.matches('.ttc-hp__item'))card.remove();
+        else image.remove();
+        continue;
+      }
+      image.alt=product.name;
+      image.src=product.image;
+    }
+  }
+
   let catalog;
   async function init() {
     catalog=await window.storeReady;
@@ -114,6 +132,7 @@
     }
     applyHomeSectionVisibility();
     syncAdminCategories();
+    syncHandpickImages();
     var grid = document.querySelector('[data-msp-grid]');
     if (!grid) return;
 
