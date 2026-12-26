@@ -41,7 +41,9 @@ function auth(bool $admin=false): array {
     return $_SESSION[$key];
 }
 function slug(string $s): string { return trim(preg_replace('/[^a-z0-9]+/i','-',strtolower($s)),'-'); }
-const PHONE_SQL="REGEXP_REPLACE(REGEXP_REPLACE(phone,'[ ()-]',''), '^[+]?91([0-9]{10})$', '\\\\1')";
+const COMPACT_PHONE_SQL="REGEXP_REPLACE(phone,'[[:space:]()-]','')";
+const PHONE_SQL="CASE WHEN ".COMPACT_PHONE_SQL." REGEXP '^[+]?91[0-9]{10}$'
+    THEN RIGHT(".COMPACT_PHONE_SQL.",10) ELSE ".COMPACT_PHONE_SQL." END";
 function phoneKey($value){
     return preg_replace('/^\\+?91(?=[0-9]{10}$)/','',preg_replace('/[\\s()-]/','',$value));
 }
