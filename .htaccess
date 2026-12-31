@@ -1,5 +1,8 @@
 Options -Indexes
 RewriteEngine On
+RewriteRule ^(?:scripts|tests|database)/ - [F,L,NC]
+RewriteRule ^api/(?:database|http|phonepe|payment-service)\.php$ - [F,L,NC]
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 DirectoryIndex index.php index.html
 # Make the admin entry point work on hosts that do not automatically resolve
 # a directory URL to its PHP index file.

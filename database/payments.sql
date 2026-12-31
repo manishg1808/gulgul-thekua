@@ -1,0 +1,35 @@
+CREATE TABLE IF NOT EXISTS payment_transactions (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY,
+ order_id INT NOT NULL,
+ attempt_no INT NOT NULL,
+ merchant_order_id VARCHAR(63) NOT NULL UNIQUE,
+ gateway_order_id VARCHAR(100) NULL UNIQUE,
+ gateway_transaction_id VARCHAR(100) NULL UNIQUE,
+ environment ENUM('sandbox','live') NOT NULL,
+ amount_paise BIGINT NOT NULL,
+ currency CHAR(3) NOT NULL DEFAULT 'INR',
+ status ENUM('Created','Pending','Completed','Failed','Expired','ReviewRequired') NOT NULL DEFAULT 'Created',
+ checkout_url TEXT NULL,
+ expires_at DATETIME NULL,
+ error_code VARCHAR(100) NULL,
+ error_message VARCHAR(255) NULL,
+ last_checked_at DATETIME NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY order_attempt (order_id,attempt_no),
+ KEY payment_reconcile (status,last_checked_at),
+ FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS payment_webhook_events (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY,
+ event_key CHAR(64) NOT NULL UNIQUE,
+ payment_transaction_id BIGINT NULL,
+ event_type VARCHAR(100) NOT NULL,
+ provider_order_id VARCHAR(100) NOT NULL,
+ processing_status ENUM('Received','Processed','Ignored','Error') NOT NULL DEFAULT 'Received',
+ received_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ processed_at DATETIME NULL,
+ error_code VARCHAR(100) NULL,
+ KEY webhook_processing (processing_status,received_at),
+ FOREIGN KEY (payment_transaction_id) REFERENCES payment_transactions(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;

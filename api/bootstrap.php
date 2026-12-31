@@ -1,5 +1,6 @@
 <?php require __DIR__.'/config.php';
 session_write_close();
+require_once __DIR__.'/phonepe.php';
 $cats=$db->query("SELECT * FROM categories WHERE status='Active' ORDER BY id")->fetchAll();
 $products=$db->query("SELECT p.*,c.name category_name,c.slug catSlug FROM products p JOIN categories c ON c.id=p.category_id WHERE c.status='Active' AND p.status IN ('Published','Low stock') ORDER BY p.id DESC")->fetchAll();
 $images=[];
@@ -20,4 +21,4 @@ foreach($products as &$p){
 }
 unset($p);
 $settings=[]; foreach($db->query('SELECT setting_key,setting_value FROM store_settings') as $r)$settings[$r['setting_key']]=json_decode($r['setting_value'],true);
-out(['categories'=>$cats,'products'=>$products,'settings'=>$settings,'user'=>(($_SESSION['user']['role']??'')==='customer'?$_SESSION['user']:null)]);
+out(['payments'=>phonepeConfiguration($env),'categories'=>$cats,'products'=>$products,'settings'=>$settings,'user'=>(($_SESSION['user']['role']??'')==='customer'?$_SESSION['user']:null)]);

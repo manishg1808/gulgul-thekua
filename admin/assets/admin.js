@@ -55,6 +55,13 @@
   const rows=await response.json();
   data.orders=rows.map(o=>({...o,dbId:o.id,id:o.order_code,total:Number(o.grand_total),date:o.created_at,payment:o.payment_method,customer:o.customer_name.replace(/[<>&"]/g,''),phone:o.customer_phone,email:o.customer_email,address:o.shipping_address}));
 
+  async function refreshPaymentOrders() {
+    const r=await storeFetch('../api/orders.php?admin=1',{cache:'no-store'});
+    if(!r.ok)throw Error('Could not refresh orders');
+    const rows=await r.json();
+    data.orders=rows.map(o=>({...o,dbId:o.id,id:o.order_code,total:Number(o.grand_total),date:o.created_at,payment:o.payment_method,customer:o.customer_name.replace(/[<>&"]/g,''),phone:o.customer_phone,email:o.customer_email,address:o.shipping_address}));
+    syncBadges();
+  }
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
   function safeParse(k, fb) { try { var r = JSON.parse(localStorage.getItem(k)); return r || fb; } catch (_) { return fb; } }
   function slugify(s) { return String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
@@ -221,7 +228,7 @@
   function dashboard() {
     title.textContent = 'Good morning, team.';
     var orders = allOrders();
-    var rev = orders.reduce(function (s, o) { return o.status !== 'Cancelled' ? s + Number(o.total || 0) : s; }, 0);
+    var rev = orders.reduce(function (s, o) { return o.status !== 'Cancelled' && (o.payment !== 'PhonePe' || o.payment_status === 'Paid') ? s + Number(o.total || 0) : s; }, 0);
     var pending = orders.filter(function (o) { return o.status === 'Pending' || o.status === 'Processing'; }).length;
     var lowList = data.products.filter(function (p) { return p.stock < 10; });
     var onlineCust = allCustomers().find(function (c) { return c.isOnline; });
@@ -229,7 +236,7 @@
     return '<section class="welcome"><div><span class="admin-kicker">STORE OVERVIEW</span><h2>Fresh batches, <em>beautifully managed.</em></h2><p>Manage inventory, SEO catalogue, live orders, and categories from one place.</p></div><div class="quick-actions"><button class="secondary-btn" data-action="export-orders"><i class="ri-download-2-line"></i> Export Orders</button><a class="primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px" href="product-form.php"><i class="ri-add-line"></i> Add product</a></div></section>' +
       (onlineCust ? '<div class="live-user-banner"><div><span class="live-tag">ONLINE ON STOREFRONT</span> <b>' + onlineCust.name + '</b> (' + (onlineCust.email || onlineCust.phone) + ') &bull; Cart: <b>' + onlineCust.liveCart.length + '</b> &bull; Wishlist: <b>' + onlineCust.liveWish.length + '</b></div><button type="button" class="mini-btn" data-view-link="customers">View User Data &rarr;</button></div>' : '') +
       '<div class="kpis">' +
-        '<article><span>Total order revenue</span><strong>' + money(rev) + '</strong><small class="up">' + orders.length + ' total orders tracked</small></article>' +
+        '<article><span>Confirmed order value</span><strong>' + money(rev) + '</strong><small class="up">' + orders.length + ' total orders tracked</small></article>' +
         '<article><span>Orders to fulfil</span><strong>' + pending + '</strong><small>Pending &amp; processing batches</small></article>' +
         '<article><span>Active products</span><strong>' + data.products.length + '</strong><small class="' + (lowList.length ? 'danger-copy' : 'up') + '">' + lowList.length + ' low-stock alerts</small></article>' +
         '<article><span>Categories</span><strong>' + data.categories.length + '</strong><small class="up">SEO &amp; storefront active</small></article>' +
@@ -248,15 +255,17 @@
 
   function orderTable(list) {
     if (!list.length) return '<p class="empty-note">No orders match the current filter.</p>';
-    return '<div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead><tbody>' +
+    return '<div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment Method</th><th>Payment Status</th><th>Order Status</th><th>Actions</th></tr></thead><tbody>' +
       list.map(function (o) {
         return '<tr>' +
           '<td><b>' + o.id + (o.isLive ? ' <span class="live-tag">LIVE</span>' : '') + '</b><small>' + o.date + ' &bull; ' + (o.payment || 'Online') + '</small></td>' +
           '<td>' + o.customer + '</td>' +
           '<td class="wrap-cell">' + o.items + '</td>' +
           '<td><b>' + money(o.total) + '</b></td>' +
-          '<td><select class="status-select" data-order-status="' + o.id + '">' + ORDER_STATUSES.map(function (st) { return '<option value="' + st + '"' + (o.status === st ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select></td>' +
-          '<td><button class="mini-btn" data-view-order="' + o.id + '"><i class="ri-eye-line"></i> Invoice</button></td>' +
+          '<td><span class="payment-method-label"><i class="' + (o.payment === 'PhonePe' ? 'ri-smartphone-line' : 'ri-hand-coin-line') + '"></i> ' + (o.payment || 'COD') + '</span></td>' +
+          '<td>' + window.AdminPayments.badge(o.payment_status || 'Unpaid') + '</td>' +
+          '<td><select class="status-select" data-order-status="' + o.id + '">' + ORDER_STATUSES.map(function (st) { return '<option value="' + st + '"' + (o.status === st ? ' selected' : '') + ((o.payment === 'PhonePe' && o.payment_status !== 'Paid' && !['Pending','Cancelled'].includes(st)) || (o.status === 'Cancelled' && st !== 'Cancelled') ? ' disabled' : '') + '>' + st + '</option>'; }).join('') + '</select></td>' +
+          '<td><button class="mini-btn" data-view-order="' + o.id + '"><i class="ri-eye-line"></i> Invoice</button> <button type="button" class="mini-btn" data-payment-details="' + o.dbId + '">Payments</button></td>' +
         '</tr>';
       }).join('') + '</tbody></table></div>';
   }
@@ -457,10 +466,12 @@
     document.querySelectorAll('[data-view]').forEach(function (b) { b.classList.toggle('is-active', b.dataset.view === activeView); });
     if (activeView === 'dashboard') content.innerHTML = cleanMarkup(dashboard());
     else if (activeView === 'products') content.innerHTML = cleanMarkup(productsView());
+    else if (activeView === 'payments') { title.textContent='Payments'; window.AdminPayments.show(content,refreshPaymentOrders); }
     else if (activeView === 'orders') content.innerHTML = cleanMarkup(ordersView());
     else if (activeView === 'customers') content.innerHTML = cleanMarkup(customersView());
     else if (activeView === 'categories') content.innerHTML = cleanMarkup(categoriesView());
     else if (activeView === 'settings') content.innerHTML = cleanMarkup(settingsView());
+    if(activeView === 'dashboard') { const summary=document.createElement('section');content.prepend(summary);window.AdminPayments.dashboard(summary); }
     syncBadges();
   }
 
@@ -501,9 +512,9 @@
   }
 
   function exportOrdersCsv() {
-    var rows = [['Order ID', 'Customer', 'Items', 'Total', 'Payment', 'Status', 'Date']];
-    allOrders().forEach(function (o) { rows.push([o.id, o.customer, String(o.items).replace(/,/g, ';'), o.total, o.payment || 'Online', o.status, o.date]); });
-    var csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+    var rows = [['Order ID', 'Customer', 'Items', 'Total', 'Payment', 'Payment Status', 'Transaction ID', 'Order Status', 'Date']];
+    allOrders().forEach(function (o) { rows.push([o.id, o.customer, String(o.items).replace(/,/g, ';'), o.total, o.payment || 'Online', o.payment_status || 'Unpaid', o.transaction_id || '', o.status, o.date]); });
+    var csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/^[=+@\-\t\r]/, "'$&").replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     a.download = 'gulgul-orders-' + new Date().toISOString().slice(0, 10) + '.csv';
@@ -627,8 +638,8 @@
         var waMsg = encodeURIComponent('Namaste ' + ord.customer + '! Your Gulgul Thekua Order ' + ord.id + ' (' + ord.items + ') is currently: ' + ord.status + '. Total: Rs.' + ord.total);
         openModal(
           '<div class="modal-head"><h3>Invoice &amp; Order ' + ord.id + '</h3><button type="button" class="modal-x" data-close-modal>&times;</button></div>' +
-          '<div class="invoice-box"><h4>Gulgul Thekua &bull; FSSAI 10426999000045</h4><div class="order-detail-box"><p><b>Customer:</b> ' + ord.customer + '</p><p><b>Order Date:</b> ' + ord.date + '</p><p><b>Payment Mode:</b> ' + (ord.payment || 'Online') + '</p><p><b>Items:</b> ' + ord.items + '</p><p><b>Taxable Value:</b> ' + money(ord.total - gst) + ' &bull; <b>GST (5% incl.):</b> ' + money(gst) + '</p><p><b>Grand Total:</b> ' + money(ord.total) + ' &bull; ' + statusBadge(ord.status) + '</p></div></div>' +
-          '<div class="modal-foot"><a class="secondary-btn" style="text-decoration:none" target="_blank" href="https://wa.me/916202329580?text=' + waMsg + '"><i class="ri-whatsapp-line"></i> WhatsApp Update</a><button type="button" class="secondary-btn" data-print-invoice><i class="ri-printer-line"></i> Print Invoice</button><button type="button" class="primary" data-close-modal>Done</button></div>'
+          '<div class="invoice-box"><h4>Gulgul Thekua &bull; FSSAI 10426999000045</h4><div class="order-detail-box"><p><b>Customer:</b> ' + ord.customer + '</p><p><b>Order Date:</b> ' + ord.date + '</p><p><b>Payment Mode:</b> ' + (ord.payment || 'Online') + ' &middot; ' + window.AdminPayments.badge(ord.payment_status || 'Unpaid') + '</p><p><b>Items:</b> ' + ord.items + '</p><p><b>Taxable Value:</b> ' + money(ord.total - gst) + ' &bull; <b>GST (5% incl.):</b> ' + money(gst) + '</p><p><b>Grand Total:</b> ' + money(ord.total) + ' &bull; ' + statusBadge(ord.status) + '</p></div></div>' +
+          '<div class="modal-foot"><button type="button" class="secondary-btn" data-payment-details="' + ord.dbId + '">Payment details</button><a class="secondary-btn" style="text-decoration:none" target="_blank" href="https://wa.me/916202329580?text=' + waMsg + '"><i class="ri-whatsapp-line"></i> WhatsApp Update</a><button type="button" class="secondary-btn" data-print-invoice><i class="ri-printer-line"></i> Print Invoice</button><button type="button" class="primary" data-close-modal>Done</button></div>'
         );
       }
       return;
@@ -873,7 +884,7 @@
   window.addEventListener('storage', function () { render(activeView, true); });
 
   var initHash = window.location.hash.replace('#', '');
-  var validViews = ['dashboard', 'products', 'orders', 'customers', 'categories', 'settings'];
+  var validViews = ['dashboard', 'products', 'orders', 'payments', 'customers', 'categories', 'settings'];
   render(validViews.indexOf(initHash) >= 0 ? initHash : 'dashboard', true);
 }());
 document.addEventListener('click', e=>{if(e.target.closest('[data-print-invoice]'))window.print()});

@@ -4,7 +4,6 @@
 
   var CART_KEY = 'gulgul_cart_v1';
   var BUYNOW_KEY = 'gulgul_buynow_v1';
-  var RECEIPT_KEY = 'gulgul_order_receipt';
 
   var STATES = [
     'Bihar', 'Delhi', 'Maharashtra', 'Uttar Pradesh', 'Karnataka', 'West Bengal',
@@ -19,28 +18,10 @@
     try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {}
   }
 
-  function renderReceipt(root, receipt) {
-    if (!receipt || !/^GUL-[A-F0-9]{10}$/.test(receipt.code) || !Number.isFinite(receipt.total)) return;
-
-    const amount = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(receipt.total);
-    root.innerHTML = cleanMarkup('<section class="ttc-co__success" aria-labelledby="order-confirmed">' +
-      '<span class="ttc-co__success-ico" aria-hidden="true">&#10003;</span>' +
-      '<h1 id="order-confirmed">Thank you! Your order is confirmed.</h1>' +
-      '<p class="ttc-co__oid">Order ID: <strong>' + receipt.code + '</strong></p>' +
-      '<div class="ttc-co__success-box">' +
-        '<div><h4>Pay on delivery</h4><p><strong>' + amount + '</strong> &middot; Cash on Delivery</p></div>' +
-        '<div><h4>Estimated delivery</h4><p>' + (receipt.express ? '1&ndash;2 days (Express)' : '3&ndash;5 days (Standard)') + '</p></div>' +
-      '</div>' +
-      '<div class="ttc-co__success-btns"><a class="ttc-co__backbtn" href="shop.html">Continue Shopping</a></div>' +
-    '</section>');
-    root.querySelector('h1').setAttribute('tabindex', '-1');
-    root.querySelector('h1').focus();
-  }
-
   async function init() {
     const receiptRoot = document.querySelector('[data-order-receipt]');
     if (receiptRoot) {
-      try { renderReceipt(receiptRoot, JSON.parse(sessionStorage.getItem(RECEIPT_KEY))); } catch (_) {}
+      await window.PaymentCheckout.receipt(receiptRoot);
       return;
     }
 
@@ -66,6 +47,7 @@
       const addr=profile.addresses?.[0]||{};
       Object.assign(savedAddr,profile.user,addr,{recipient_name:addr.recipient_name||profile.user.name,addrType:addr.addr_type,altPhone:addr.alt_phone});
     }
+    var paymentMethod = 'COD';
     var deliverySpeed = 'standard';
     var giftWrap = false;
     var giftNote = '';
@@ -88,7 +70,6 @@
       return { subtotal: subtotal, mrpTotal: mrpTotal, totalQty: totalQty, shipFee: shipFee, grand: grand, savings: savings };
     }
 
-    const requestId=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
     let busy=false;
     function render() {
       const old=root.querySelector('form');
@@ -96,7 +77,7 @@
       const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
       var t = calcTotals();
       root.innerHTML =
-        cleanMarkup('<form class="ttc-co__grid" data-co-fullform>' +
+        cleanMarkup((window.PaymentCheckout.pendingLink() ? '<p class="ttc-co__payment-notice">An earlier checkout is available. <a href="' + window.PaymentCheckout.pendingLink() + '">Check its status before ordering again</a>.</p>' : '') + '<form class="ttc-co__grid" data-co-fullform>' +
           '<div class="ttc-co__left">' +
             '<section class="ttc-co__card">' +
               '<div class="ttc-co__cardhead"><span class="ttc-co__stepnum">1</span><h2>Delivery Address</h2></div>' +
@@ -133,7 +114,8 @@
             '<section class="ttc-co__card">' +
               '<div class="ttc-co__cardhead"><span class="ttc-co__stepnum">3</span><h2>Payment Method</h2></div>' +
               '<div class="ttc-co__radiolist">' +
-                '<div class="ttc-co__radio"><div><strong>Cash on Delivery (COD)</strong><span>Pay when your order arrives.</span></div></div>' +
+                '<label class="ttc-co__radio"><input type="radio" name="paymentMethod" value="PhonePe"' + (paymentMethod === 'PhonePe' ? ' checked' : '') + (catalog.payments?.enabled ? '' : ' disabled') + '><img class="ttc-co__payment-logo" src="assets/img/phonepe.svg" alt="PhonePe"><div><strong>Pay Online &mdash; PhonePe</strong><span>' + (catalog.payments?.enabled ? 'UPI, cards and net banking via secure checkout.' : 'Online payment is currently unavailable.') + '</span></div></label>' +
+                '<label class="ttc-co__radio"><input type="radio" name="paymentMethod" value="COD"' + (paymentMethod === 'COD' ? ' checked' : '') + '><div><strong>Cash on Delivery (COD)</strong><span>Pay when your order arrives.</span></div></label>' +
               '</div>' +
             '</section>' +
           '</div>' +
@@ -155,7 +137,7 @@
                 '<div class="ttc-co__total"><strong>Total Amount</strong><strong>&#8377;' + t.grand + '</strong></div>' +
               '</div>' +
               '<div class="ttc-co__savings">You will save &#8377;' + t.savings + ' on this order!</div>' +
-              '<button type="submit" class="ttc-msp__btn ttc-co__place">PLACE ORDER &mdash; &#8377;' + t.grand + '</button>' +
+              '<button type="submit" class="ttc-msp__btn ttc-co__place">' + (paymentMethod === 'PhonePe' ? 'PAY' : 'PLACE ORDER') + ' &mdash; &#8377;' + t.grand + '</button>' +
             '</div>' +
           '</aside>' +
         '</form>');
@@ -180,9 +162,13 @@
     });
 
     root.addEventListener('change', function (e) {
-      if (e.target.name === 'deliverySpeed') {
+      if (e.target.name === 'paymentMethod') {
+        paymentMethod = e.target.value; render();
+        root.querySelector('[name="paymentMethod"]:checked').focus();
+      } else if (e.target.name === 'deliverySpeed') {
         deliverySpeed = e.target.value;
         render();
+        root.querySelector('[name="deliverySpeed"]:checked').focus();
       } else if (e.target.hasAttribute('data-gift-toggle')) {
         giftWrap = e.target.checked;
         var noteEl = root.querySelector('[data-gift-note]');
@@ -215,26 +201,18 @@
       if(busy)return;
       busy=true;
       const submit=form.querySelector('[type=submit]');
-      submit.disabled=true;
-      var response, placed;
+      const controls=Array.from(form.elements);
+      const disabledBefore=controls.map(control=>control.disabled);
+      controls.forEach(control=>control.disabled=true);
       try {
-        response = await storeFetch('api/orders.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: items, address: addr, buyNow:isBuyNow, requestId, payment: 'COD', deliverySpeed: deliverySpeed, giftWrap: giftWrap, giftNote: giftNote }) });
-        placed = await response.json();
-        if (!response.ok) throw new Error(placed.error || 'Order failed');
-        if (!placed || !/^GUL-[A-F0-9]{10}$/.test(placed.order_code) || !Number.isFinite(placed.total)) {
-          throw new Error('Order confirmation could not be loaded. Please retry.');
-        }
-      } catch (error) { busy=false; submit.disabled=false; alert(error.message); return; }
-      save(isBuyNow?BUYNOW_KEY:CART_KEY, []);
-      if(!isBuyNow)document.querySelectorAll('.custom-cart-count').forEach(el=>el.textContent='0');
+        if(window.flushStore) await window.flushStore();
+        const payload = window.PaymentCheckout.prepare({items:items,address:addr,buyNow:isBuyNow,payment:paymentMethod,deliverySpeed:deliverySpeed,giftWrap:giftWrap,giftNote:giftNote});
+        const response = await storeFetch('api/orders.php', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        const placed = await response.json();
+        if(!response.ok) throw new Error(placed.error || 'Order failed');
+        window.PaymentCheckout.accept(placed,payload);
+      } catch(error) { busy=false; controls.forEach((control,index)=>control.disabled=disabledBefore[index]); alert(error.message); }
 
-      const receipt = { code: placed.order_code, total: placed.total, express: deliverySpeed === 'express' };
-      try {
-        sessionStorage.setItem(RECEIPT_KEY, JSON.stringify(receipt));
-        window.location.replace('thank-you.html');
-      } catch (_) {
-        renderReceipt(root, receipt);
-      }
     });
   }
 
